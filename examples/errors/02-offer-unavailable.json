@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-offer-unavailable",
+  "session_id": "x1",
+  "thread_id": "x1",
+  "seq": 11,
+  "sent_at": "2026-10-25T12:00:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "error",
+  "in_reply_to": "02-offer-unavailable-trigger",
+  "body": {
+    "code": "offer_unavailable",
+    "detail": "Out of stock at acceptance; the thread returns to open."
+  },
+  "ai_disclosure": true
+}

@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-rate-limited",
+  "session_id": "x1",
+  "thread_id": "x1",
+  "seq": 15,
+  "sent_at": "2026-10-25T12:00:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "error",
+  "in_reply_to": "06-rate-limited-trigger",
+  "body": {
+    "code": "rate_limited",
+    "detail": "Too many requests.",
+    "retry_after": 60
+  },
+  "ai_disclosure": true
+}

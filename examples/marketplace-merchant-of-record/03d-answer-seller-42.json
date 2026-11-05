@@ -1,0 +1,28 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03d-answer-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 2,
+  "sent_at": "2026-10-25T14:01:04Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "answer",
+  "in_reply_to": "03a-question-seller-42",
+  "body": {
+    "data": {
+      "constraints": [
+        {
+          "type": "com.bepleez.vocab.term.battery_platform",
+          "value": "18v",
+          "visibility": "counterparty",
+          "origin": "buyer"
+        }
+      ]
+    }
+  },
+  "text": "Yes: the buyer already owns 18 V batteries.",
+  "lang": "en",
+  "ai_disclosure": true
+}

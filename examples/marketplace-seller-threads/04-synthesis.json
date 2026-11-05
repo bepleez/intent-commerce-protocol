@@ -1,0 +1,98 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-synthesis",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 1,
+  "sent_at": "2026-10-26T10:00:26Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "ai_disclosure": true,
+  "in_reply_to": "01-request",
+  "body": {
+    "offer": {
+      "offer_id": "syn1",
+      "binding": "indicative",
+      "personalized": true,
+      "options": [
+        {
+          "option_id": "t-a",
+          "source": {
+            "seller_ref": "sel-a"
+          },
+          "lines": [
+            {
+              "item": {
+                "ucp_item_id": "lm_perceuse_xyz18",
+                "gtin": "3165140123456",
+                "condition": "new"
+              },
+              "unit_price": {
+                "amount": 18500,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 18500,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 18500,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 19900,
+              "currency": "EUR"
+            }
+          },
+          "binding": "indicative"
+        },
+        {
+          "option_id": "t-b",
+          "source": {
+            "seller_ref": "sel-b"
+          },
+          "lines": [
+            {
+              "item": {
+                "ucp_item_id": "lm_perceuse_xyz18",
+                "gtin": "3165140123456",
+                "condition": "new"
+              },
+              "unit_price": {
+                "amount": 18900,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 18900,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 18900,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 19900,
+              "currency": "EUR"
+            }
+          },
+          "binding": "indicative"
+        }
+      ]
+    }
+  },
+  "text": "2 answer(s) out of 2 supplier(s) asked. Read-only summary: talk and accept in each seller's thread.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

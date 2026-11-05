@@ -1,0 +1,33 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-request-follows",
+  "session_id": "r2",
+  "thread_id": "r2",
+  "seq": 1,
+  "sent_at": "2026-10-25T10:30:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "request",
+  "body": {
+    "need": {
+      "items": [
+        {
+          "gtin": "3165140123456",
+          "quantity": 1
+        }
+      ]
+    },
+    "constraints": [
+      {
+        "type": "com.bepleez.vocab.term.price.target",
+        "value": { "amount": 40000, "currency": "EUR" },
+        "visibility": "counterparty"
+      }
+    ],
+    "follows": "r1"
+  },
+  "text": "My budget has changed: I can now go to 400 EUR. Can we try again?",
+  "lang": "en",
+  "ai_disclosure": true
+}

@@ -1,0 +1,27 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03c-answer-buyer",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 3,
+  "sent_at": "2026-10-25T14:00:58Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "answer",
+  "in_reply_to": "03b-question-marketplace",
+  "body": {
+    "data": {
+      "constraints": [
+        {
+          "type": "com.bepleez.vocab.term.battery_platform",
+          "value": "18v",
+          "visibility": "counterparty"
+        }
+      ]
+    }
+  },
+  "text": "Yes, I already have 18 V batteries.",
+  "lang": "en",
+  "ai_disclosure": true
+}

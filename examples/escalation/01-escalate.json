@@ -1,0 +1,36 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-escalate",
+  "session_id": "e1",
+  "thread_id": "e1",
+  "seq": 4,
+  "sent_at": "2026-10-25T10:20:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://principal.example/buyer-app",
+  "act": "escalate",
+  "body": {
+    "decision": {
+      "decision_id": "dec1",
+      "question": "The seller offers €195 instead of €180, with delivery on November 12. Accept?",
+      "options": [
+        {
+          "id": "accept",
+          "label": "Accept at €195"
+        },
+        {
+          "id": "counter",
+          "label": "Counter at €185"
+        },
+        {
+          "id": "stop",
+          "label": "Give up"
+        }
+      ],
+      "recommended": "counter",
+      "deadline": "2026-10-25T12:00:00Z",
+      "context": "Above the €190 ceiling set in the mandate."
+    }
+  },
+  "ai_disclosure": true
+}

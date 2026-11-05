@@ -1,0 +1,27 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01b-answer-buyer",
+  "session_id": "d2",
+  "thread_id": "d2",
+  "seq": 2,
+  "sent_at": "2026-10-25T10:00:24Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "answer",
+  "in_reply_to": "01a-question-seller",
+  "body": {
+    "data": {
+      "constraints": [
+        {
+          "type": "com.bepleez.vocab.term.delivery.deadline_firm",
+          "value": true,
+          "visibility": "counterparty"
+        }
+      ]
+    }
+  },
+  "text": "It's a firm date: it's for a weekend project.",
+  "lang": "en",
+  "ai_disclosure": true
+}

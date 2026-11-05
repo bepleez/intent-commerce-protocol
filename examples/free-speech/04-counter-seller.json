@@ -1,0 +1,55 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-counter-seller",
+  "session_id": "f1",
+  "thread_id": "f1",
+  "seq": 4,
+  "sent_at": "2026-10-25T10:02:20Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "counter",
+  "in_reply_to": "03-counter-buyer",
+  "body": {
+    "offer": {
+      "offer_id": "o3",
+      "lines": [
+        {
+          "item": {
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 18200,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 18200,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 18200,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-10-25T14:00:00Z",
+      "personalized": true,
+      "responds_to": "o2",
+      "supersedes": "o1"
+    }
+  },
+  "text": "I can't match another shop's price on this item, but I can come down to €182, delivery included.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

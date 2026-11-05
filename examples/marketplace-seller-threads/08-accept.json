@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "08-accept",
+  "session_id": "s1",
+  "thread_id": "t-a",
+  "seq": 2,
+  "sent_at": "2026-10-26T10:02:10Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "accept",
+  "ai_disclosure": true,
+  "in_reply_to": "06-counter-marketplace",
+  "body": {
+    "offer_id": "a2"
+  },
+  "text": "Deal at 175 EUR.",
+  "lang": "en"
+}

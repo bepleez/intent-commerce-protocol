@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bepleez.com/schemas/intent.ap2.json",
+  "name": "com.bepleez.shopping.intent.ap2",
+  "title": "Intent with AP2 mandates",
+  "description": "Extends the intent core with AP2 v0.2: an open Checkout Mandate in `request` (the human's constraints, the attestable part of the buyer mandate), and an `ap2_checkout` commitment where the seller signs the checkout (`merchant_authorization`). The closed Checkout Mandate is produced afterwards by the buyer and passed to the UCP checkout (`ap2.checkout_mandate`, extension `dev.ucp.common.payment.ap2_mandate`), not in this language. In `marketplace` mode, the marketplace is the mandate's merchant (`checkout.allowed_merchants`), verifies it and signs the checkout; sellers do not receive it. The open mandate is the hard limit set by the human (`checkout.line_items`, `checkout.allowed_merchants`, `payment.amount_range`): the buyer agent checks that each offer fits within it before accepting (spec § 8.2). No negotiation constraint is added to it: AP2 fails on any unknown constraint. Draft.",
+  "$ref": "#/$defs/com.bepleez.shopping.intent",
+  "$defs": {
+    "checkout_mandate_open": {
+      "title": "Open Checkout Mandate",
+      "description": "Open AP2 Checkout Mandate: SD-JWT signed by the human, agent key in `cnf`, shortest possible `exp`. Compact form: `<jwt>~<disclosures>~`. The internal structure (constraints) belongs to AP2 and is not validated here.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*\\.[A-Za-z0-9_-]+(~[A-Za-z0-9_-]*)*$"
+    },
+
+    "ap2_checkout_commitment": {
+      "description": "`ap2_checkout` commitment: the UCP checkout is signed by the merchant. The buyer binds its closed Checkout Mandate to that checkout through `checkout_hash`. Any change of totals invalidates an already signed closed mandate: it MUST be regenerated.",
+      "required": ["checkout_id", "merchant_authorization"],
+      "properties": {
+        "checkout_id": { "type": "string", "minLength": 1 },
+        "merchant_authorization": {
+          "description": "Same format as UCP's `ap2.merchant_authorization`: detached JWS (RFC 7515 appendix F), `alg` ES256/ES384/ES512, merchant `kid`, over the canonicalized (JCS) checkout without the `ap2` field.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+
+    "com.bepleez.shopping.intent": {
+      "title": "Intent with AP2",
+      "allOf": [
+        { "$ref": "intent.json#/$defs/message" },
+        {
+          "if": { "properties": { "act": { "const": "request" } }, "required": ["act"] },
+          "then": { "properties": { "body": { "properties": { "checkout_mandate_open": { "$ref": "#/$defs/checkout_mandate_open" } } } } }
+        },
+        {
+          "if": {
+            "properties": {
+              "act": { "const": "commit" },
+              "body": { "properties": { "commitment": { "properties": { "method": { "const": "ap2_checkout" } }, "required": ["method"] } }, "required": ["commitment"] }
+            },
+            "required": ["act", "body"]
+          },
+          "then": { "properties": { "body": { "properties": { "commitment": { "$ref": "#/$defs/ap2_checkout_commitment" } } } } }
+        }
+      ]
+    }
+  }
+}

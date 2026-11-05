@@ -1,0 +1,17 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-decline-to-offer",
+  "session_id": "n1",
+  "thread_id": "n1",
+  "seq": 1,
+  "sent_at": "2026-10-25T11:00:15Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "decline_to_offer",
+  "in_reply_to": "n1-request",
+  "body": {
+    "reason": "com.bepleez.vocab.reason.out_of_stock"
+  },
+  "ai_disclosure": true
+}

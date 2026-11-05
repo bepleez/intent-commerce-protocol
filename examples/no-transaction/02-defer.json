@@ -1,0 +1,22 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-defer",
+  "session_id": "n2",
+  "thread_id": "n2",
+  "seq": 2,
+  "sent_at": "2026-10-25T11:05:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "defer",
+  "in_reply_to": "n2-offer",
+  "body": {
+    "condition": {
+      "type": "com.bepleez.vocab.condition.availability",
+      "value": "2026-11-10"
+    }
+  },
+  "text": "I can't deliver before November 10; I'll get back to you as soon as it is restocked.",
+  "lang": "en",
+  "ai_disclosure": true
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-offer-expired",
+  "session_id": "x1",
+  "thread_id": "x1",
+  "seq": 10,
+  "sent_at": "2026-10-25T12:00:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "error",
+  "in_reply_to": "01-offer-expired-trigger",
+  "body": {
+    "code": "offer_expired",
+    "detail": "Offer o1 expired at 13:00:00Z."
+  },
+  "ai_disclosure": true
+}

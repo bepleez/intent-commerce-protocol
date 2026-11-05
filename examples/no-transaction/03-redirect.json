@@ -1,0 +1,29 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-redirect",
+  "session_id": "n3",
+  "thread_id": "n3",
+  "seq": 1,
+  "sent_at": "2026-10-25T11:10:00Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "redirect",
+  "in_reply_to": "n3-request",
+  "body": {
+    "alternatives": [
+      {
+        "item": {
+          "gtin": "3165140654321",
+          "condition": "new"
+        }
+      },
+      {
+        "seller": "https://seller-17.example/.well-known/ucp"
+      }
+    ]
+  },
+  "text": "This model is discontinued; an equivalent model is available.",
+  "lang": "en",
+  "ai_disclosure": true
+}

@@ -1,0 +1,33 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-request",
+  "session_id": "d2",
+  "thread_id": "d2",
+  "seq": 1,
+  "sent_at": "2026-10-25T10:00:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "request",
+  "body": {
+    "need": {
+      "items": [
+        {
+          "gtin": "3165140123456",
+          "quantity": 1
+        }
+      ]
+    },
+    "constraints": [
+      {
+        "type": "com.bepleez.vocab.term.delivery.date",
+        "value": "2026-11-05",
+        "visibility": "counterparty"
+      }
+    ],
+    "checkout_mandate_open": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCJ9.eyJ2Y3QiOiJtYW5kYXRlLmNoZWNrb3V0Lm9wZW4uMSJ9.ZXhhbXBsZS1ub3QtcmVhbA~"
+  },
+  "text": "I'm looking for this drill, delivered before November 5.",
+  "lang": "en",
+  "ai_disclosure": true
+}

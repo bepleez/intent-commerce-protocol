@@ -1,0 +1,29 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-commit-ap2-checkout",
+  "session_id": "d1",
+  "thread_id": "d1",
+  "seq": 3,
+  "sent_at": "2026-10-25T09:01:25Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "commit",
+  "in_reply_to": "03-accept",
+  "body": {
+    "commitment": {
+      "method": "ap2_checkout",
+      "offer_id": "o1",
+      "total": {
+        "amount": 18000,
+        "currency": "EUR"
+      },
+      "checkout_id": "chk_s42_0091",
+      "merchant_authorization": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw",
+      "expires_at": "2026-10-25T09:31:25Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,27 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-revise",
+  "session_id": "d1",
+  "thread_id": "d1",
+  "seq": 2,
+  "sent_at": "2026-10-25T09:00:50Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "revise",
+  "in_reply_to": "02-offer",
+  "body": {
+    "revises": "01-request",
+    "constraints": [
+      {
+        "type": "com.bepleez.vocab.term.delivery.date",
+        "value": "2026-11-02",
+        "visibility": "counterparty"
+      }
+    ]
+  },
+  "text": "Actually, I need it before November 2.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

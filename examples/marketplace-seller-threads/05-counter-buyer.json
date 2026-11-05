@@ -1,0 +1,49 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-counter-buyer",
+  "session_id": "s1",
+  "thread_id": "t-a",
+  "seq": 1,
+  "sent_at": "2026-10-26T10:01:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "counter",
+  "ai_disclosure": true,
+  "in_reply_to": "02-offer-seller-thread-a",
+  "body": {
+    "offer": {
+      "offer_id": "bc1",
+      "responds_to": "a1",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "lm_perceuse_xyz18",
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 17000,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 17000,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 17000,
+          "currency": "EUR"
+        },
+        "tax_included": true
+      },
+      "binding": "indicative",
+      "personalized": true
+    }
+  },
+  "text": "Could you do 170 EUR? Only for seller A: seller B never sees this message.",
+  "lang": "en"
+}

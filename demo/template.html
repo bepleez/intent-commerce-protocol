@@ -1,0 +1,481 @@
+<title>Intent Commerce Replay</title>
+<style>
+/* Layout: a flow of messages between agent lanes on the left, the selected message explained on the right. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #eaeef3;
+  --ink: #14202b;
+  --muted: #566877;
+  --line: #d6dde5;
+  --buyer: #1f55d0;
+  --buyer-soft: #e3ebfb;
+  --seller: #a35a08;
+  --seller-soft: #f8eadb;
+  --ucp: #17795a;
+  --ucp-soft: #dff1ea;
+  --lock: #7a8794;
+  --focus: #1f55d0;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151c; --surface: #16202a; --surface-2: #1d2a36; --ink: #e6edf3; --muted: #93a5b5; --line: #2a3a49;
+    --buyer: #7ea6ff; --buyer-soft: #1a2b4d; --seller: #e8a45a; --seller-soft: #3a2a14;
+    --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --focus: #7ea6ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151c; --surface: #16202a; --surface-2: #1d2a36; --ink: #e6edf3; --muted: #93a5b5; --line: #2a3a49;
+  --buyer: #7ea6ff; --buyer-soft: #1a2b4d; --seller: #e8a45a; --seller-soft: #3a2a14;
+  --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --focus: #7ea6ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; font-weight: 700; }
+h2 { font-size: 17px; font-weight: 650; }
+h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.lead { color: var(--muted); max-width: 70ch; }
+header { display: flex; flex-direction: column; gap: 10px; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button {
+  font: inherit; font-size: 14px; font-weight: 550; color: var(--muted); background: transparent; border: 0;
+  padding: 7px 13px; border-radius: 8px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(10, 25, 40, 0.14); }
+.seg button:focus-visible, .btn:focus-visible, .row:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.barlabel { font-size: 13px; color: var(--muted); margin-right: 8px; }
+.group { display: flex; align-items: center; flex-wrap: wrap; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer;
+}
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.count { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin-left: auto; }
+
+.flowscroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.flow { min-width: 540px; }
+.lanes { display: grid; gap: 0; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--surface); z-index: 2; border-bottom: 1px solid var(--line); }
+.lane { text-align: center; padding: 6px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lane b { font-size: 14px; font-weight: 650; }
+.lane span { font-size: 12px; color: var(--muted); }
+.lane.me b::after { content: " · your view"; font-weight: 500; color: var(--muted); font-size: 12px; }
+.row {
+  position: relative; display: block; width: 100%; height: 50px; border: 0; background: transparent; padding: 0;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+.row .guides { position: absolute; inset: 0; display: grid; pointer-events: none; }
+.row .guides i { border-left: 1px dashed var(--line); margin-left: 50%; }
+.row .arrow { position: absolute; top: 29px; height: 2px; border-radius: 2px; background: var(--c); }
+.row .arrow::after { content: ""; position: absolute; top: -4px; width: 0; height: 0; border: 5px solid transparent; }
+.row .arrow.right::after { right: -2px; border-left: 8px solid var(--c); border-right: 0; }
+.row .arrow.left::after { left: -2px; border-right: 8px solid var(--c); border-left: 0; }
+.row .label {
+  position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; max-width: 46%;
+  font-family: var(--font-mono); font-size: 12px; background: var(--surface); padding: 1px 6px; border-radius: 6px; color: var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); overflow: hidden; text-overflow: ellipsis;
+}
+.row[data-tier="buyer"] { --c: var(--buyer); }
+.row[data-tier="seller"] { --c: var(--seller); }
+.row[data-tier="ucp"] { --c: var(--ucp); }
+.row[data-tier="direct"] { --c: var(--buyer); }
+.row.future { opacity: 0.6; }
+.row.current { background: color-mix(in srgb, var(--c) 9%, var(--surface)); }
+.row.current .label { font-weight: 600; }
+.row.hidden .arrow { background: repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 9px); }
+.row.hidden .arrow::after { display: none; }
+.row.hidden .label { color: var(--lock); border-style: dashed; border-color: var(--lock); }
+.row.hidden { opacity: 0.8; }
+.row.hidden.future { opacity: 0.45; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c); margin-right: 7px; vertical-align: middle; }
+
+.detail { gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 960px) { .detail { position: static; } }
+.dhead { display: flex; flex-direction: column; gap: 8px; }
+.route { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
+.badge.buyer { background: var(--buyer-soft); color: var(--buyer); }
+.badge.seller { background: var(--seller-soft); color: var(--seller); }
+.badge.ucp { background: var(--ucp-soft); color: var(--ucp); }
+.plain { font-size: 16px; line-height: 1.5; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.walls { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.walls ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.insight { border: 1px dashed var(--seller); background: var(--seller-soft); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.lockbox { border: 1px dashed var(--lock); border-radius: 10px; padding: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.lockbox b { color: var(--ink); }
+details { border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+pre { margin: 10px 0 0; max-height: 300px; overflow: auto; background: var(--surface-2); border-radius: 10px; padding: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; }
+
+.prices .plot { overflow-x: auto; }
+.prices svg { width: 100%; min-width: 520px; height: auto; display: block; }
+.prices text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.prices text.v { fill: var(--ink); font-weight: 500; }
+.prices .axis { stroke: var(--line); }
+.prices .track { stroke: var(--line); stroke-width: 1; }
+
+.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 800px) { .points { grid-template-columns: minmax(0, 1fr); } }
+.points p { color: var(--muted); font-size: 14px; }
+.points h2 { margin-bottom: 4px; }
+footer { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+@media (max-width: 560px) {
+  .flow { min-width: 0; }
+  .lane b { font-size: 12px; }
+  .lane span { display: none; }
+  .lane.me b::after { content: ""; }
+  .lane.me b { text-decoration: underline; text-underline-offset: 3px; }
+  .row .label { font-size: 10px; padding: 1px 4px; max-width: 70%; }
+  .card { padding: 14px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facts dd { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) { .row, .seg button { transition: background-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Intent Commerce Protocol · specification v0.10 · interactive replay</div>
+    <h1>A purchase, message by message</h1>
+    <p class="lead" id="lead"></p>
+  </header>
+
+  <div class="bar">
+    <div class="group"><span class="barlabel">Scenario</span><div class="seg" id="scenarios" role="group" aria-label="Scenario"></div></div>
+    <div class="group"><span class="barlabel">View as</span><div class="seg" id="viewers" role="group" aria-label="View as"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="controls">
+        <button class="btn" id="back">&larr; Back</button>
+        <button class="btn primary" id="next">Next &rarr;</button>
+        <button class="btn" id="play">Play</button>
+        <button class="btn" id="restart">Restart</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="flowscroll"><div class="flow" id="flow"></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="prices" id="prices"></div>
+    </div>
+    <div class="card detail" id="detail" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <div class="points">
+      <div><h2>Understanding before pricing</h2><p>Before and between offers, parties ask and answer to understand the intent. Each answer carries who may see it. A seller's question reaches the buyer only through the marketplace.</p></div>
+      <div><h2>Walls by construction</h2><p>Every field carries a visibility. Switch the viewer to see what each party never receives: the buyer's mandate and intent label, the other sellers' offers, the commission the marketplace charges sellers.</p></div>
+      <div><h2>What binds is signed</h2><p>Firm offers and commitments carry a signature. An offer says what its acceptance needs: the buyer agent's signature, a gateway attestation, or nothing when the commitment binds only the seller. The commitment leads into the standard UCP checkout, which this language does not replace.</p></div>
+    </div>
+  </div>
+
+  <footer>
+    <p><b>This is a replay, not a live system.</b> Every message comes from the examples of the specification. Merchants, buyers, prices, identifiers and signatures are invented. No agent is running here.</p>
+    <p>The checkout steps (green) belong to UCP and AP2. They are shown to place the commitment, and are specified outside this language. Specification and schemas: see the Intent Commerce Protocol repository (draft).</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+
+const el = (id) => document.getElementById(id);
+const eur = (cents) => "€" + (cents / 100).toFixed(2);
+const state = { scenario: 0, viewer: null, step: 0, timer: null };
+
+function scenario() { return DATA.scenarios[state.scenario]; }
+function steps() { return scenario().steps; }
+function visibleTo(step, viewer) { return step.visibleTo.indexOf(viewer) !== -1; }
+
+function stopPlay() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  el("play").textContent = "Play";
+}
+function setStep(i) {
+  state.step = Math.max(0, Math.min(steps().length - 1, i));
+  render();
+}
+
+function renderTabs() {
+  const sc = el("scenarios");
+  sc.innerHTML = "";
+  DATA.scenarios.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s.name;
+    b.setAttribute("aria-pressed", String(i === state.scenario));
+    b.onclick = () => { stopPlay(); state.scenario = i; state.viewer = scenario().defaultViewer; state.step = 0; render(true); };
+    sc.appendChild(b);
+  });
+  const vw = el("viewers");
+  vw.innerHTML = "";
+  scenario().actors.forEach((a) => {
+    const b = document.createElement("button");
+    b.textContent = a.name;
+    b.setAttribute("aria-pressed", String(a.id === state.viewer));
+    b.onclick = () => { state.viewer = a.id; render(); };
+    vw.appendChild(b);
+  });
+}
+
+function renderFlow() {
+  const sc = scenario();
+  const n = sc.actors.length;
+  const cols = "repeat(" + n + ", minmax(0, 1fr))";
+  const root = el("flow");
+  root.innerHTML = "";
+  const lanes = document.createElement("div");
+  lanes.className = "lanes";
+  lanes.style.gridTemplateColumns = cols;
+  sc.actors.forEach((a) => {
+    const d = document.createElement("div");
+    d.className = "lane" + (a.id === state.viewer ? " me" : "");
+    d.innerHTML = "<b></b><span></span>";
+    d.firstChild.textContent = a.name;
+    d.lastChild.textContent = a.role;
+    lanes.appendChild(d);
+  });
+  root.appendChild(lanes);
+
+  const idx = {};
+  sc.actors.forEach((a, i) => { idx[a.id] = i; });
+  steps().forEach((s, i) => {
+    const vis = visibleTo(s, state.viewer);
+    const row = document.createElement("button");
+    row.className = "row" + (i > state.step ? " future" : "") + (i === state.step ? " current" : "") + (vis ? "" : " hidden");
+    row.dataset.tier = s.tier;
+    row.setAttribute("aria-label", "Step " + (i + 1) + ": " + (vis ? s.title : "not visible to this viewer"));
+    row.onclick = () => { stopPlay(); setStep(i); };
+    const guides = document.createElement("div");
+    guides.className = "guides";
+    guides.style.gridTemplateColumns = cols;
+    for (let k = 0; k < n; k++) guides.appendChild(document.createElement("i"));
+    row.appendChild(guides);
+    const a = idx[s.from], b = idx[s.to];
+    const left = Math.min(a, b), right = Math.max(a, b);
+    const ca = ((left + 0.5) / n) * 100, cb = ((right + 0.5) / n) * 100;
+    const arrow = document.createElement("div");
+    arrow.className = "arrow " + (b > a ? "right" : "left");
+    arrow.style.left = ca + "%";
+    arrow.style.width = (cb - ca) + "%";
+    row.appendChild(arrow);
+    const label = document.createElement("div");
+    label.className = "label";
+    label.style.left = ((ca + cb) / 2) + "%";
+    label.textContent = vis ? s.short : "not visible";
+    row.appendChild(label);
+    root.appendChild(row);
+  });
+  el("count").textContent = "Step " + (state.step + 1) + " of " + steps().length;
+  el("back").disabled = state.step === 0;
+  el("next").disabled = state.step === steps().length - 1;
+  const lg = el("legend");
+  lg.innerHTML = "";
+  sc.legend.concat(sc.actors.length > 2 ? [{ color: "lock", text: "Dashed: never received by this viewer" }] : []).forEach((l) => {
+    const s = document.createElement("span");
+    s.style.setProperty("--c", "var(--" + l.color + ")");
+    s.textContent = l.text;
+    lg.appendChild(s);
+  });
+}
+
+function whyHidden(s) {
+  return s.hiddenReasons[state.viewer] || "This message is not addressed to this party.";
+}
+
+function addBadge(box, text, cls) {
+  const b = document.createElement("span");
+  b.className = "badge" + (cls ? " " + cls : "");
+  b.textContent = text;
+  box.appendChild(b);
+}
+
+function renderDetail() {
+  const sc = scenario();
+  const s = steps()[state.step];
+  const name = (id) => sc.actors.find((a) => a.id === id).name;
+  const vis = visibleTo(s, state.viewer);
+  const d = el("detail");
+  d.innerHTML = "";
+
+  const head = document.createElement("div");
+  head.className = "dhead";
+  const h3 = document.createElement("h3");
+  h3.textContent = "Step " + (state.step + 1) + " of " + steps().length;
+  head.appendChild(h3);
+  const h2 = document.createElement("h2");
+  h2.textContent = vis ? s.title : "A message this viewer never sees";
+  head.appendChild(h2);
+  if (vis) {
+    const route = document.createElement("div");
+    route.className = "route";
+    route.textContent = name(s.from) + "  →  " + name(s.to) + (s.thread ? "   ·   thread " + s.thread : "");
+    head.appendChild(route);
+    const bd = document.createElement("div");
+    bd.className = "badges";
+    addBadge(bd, s.act, s.tier === "ucp" ? "ucp" : (s.tier === "seller" ? "seller" : "buyer"));
+    s.badges.forEach((t) => addBadge(bd, t, ""));
+    head.appendChild(bd);
+  }
+  d.appendChild(head);
+
+  if (!vis) {
+    const box = document.createElement("div");
+    box.className = "lockbox";
+    box.innerHTML = "<b></b><span></span><span></span>";
+    box.children[0].textContent = "Not delivered to " + name(state.viewer);
+    box.children[1].textContent = whyHidden(s);
+    box.children[2].textContent = "The replay keeps this step on the diagram, dashed, only so the walls are visible. In a real exchange " + name(state.viewer) + " would not know it happened.";
+    d.appendChild(box);
+    return;
+  }
+
+  const p = document.createElement("p");
+  p.className = "plain";
+  p.textContent = s.plain;
+  d.appendChild(p);
+
+  if (s.facts.length) {
+    const dl = document.createElement("dl");
+    dl.className = "facts";
+    s.facts.forEach((f) => {
+      const dt = document.createElement("dt"); dt.textContent = f[0];
+      const dd = document.createElement("dd"); dd.textContent = f[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    d.appendChild(dl);
+  }
+
+  if (s.held && s.held.length) {
+    const w = document.createElement("div");
+    w.className = "walls";
+    const t = document.createElement("h3");
+    t.textContent = "Kept back at this step";
+    w.appendChild(t);
+    const ul = document.createElement("ul");
+    s.held.forEach((x) => { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+    w.appendChild(ul);
+    d.appendChild(w);
+  }
+
+  if (s.insight && s.insight.viewers.indexOf(state.viewer) !== -1) {
+    const i = document.createElement("div");
+    i.className = "insight";
+    i.textContent = s.insight.text;
+    d.appendChild(i);
+  }
+
+  const det = document.createElement("details");
+  const sm = document.createElement("summary");
+  sm.textContent = "Message as sent (JSON)";
+  det.appendChild(sm);
+  const pre = document.createElement("pre");
+  pre.textContent = JSON.stringify(s.message, null, 2);
+  det.appendChild(pre);
+  d.appendChild(det);
+}
+
+function renderPrices() {
+  const sc = scenario();
+  const box = el("prices");
+  box.innerHTML = "";
+  const h = document.createElement("h3");
+  h.textContent = "Prices this viewer has seen";
+  box.appendChild(h);
+  const pts = [];
+  steps().forEach((s, i) => {
+    if (i > state.step || !visibleTo(s, state.viewer)) return;
+    s.prices.forEach((p) => pts.push({ i: i, amount: p.amount, label: p.label, row: p.row, current: i === state.step }));
+  });
+  const all = [];
+  steps().forEach((s) => s.prices.forEach((p) => all.push(p.amount)));
+  const lo = Math.floor((Math.min.apply(null, all) - 800) / 1000) * 1000;
+  const hi = Math.ceil((Math.max.apply(null, all) + 800) / 1000) * 1000;
+  const W = 640, padL = 28, padR = 28;
+  const x = (a) => padL + ((a - lo) / (hi - lo)) * (W - padL - padR);
+  const rows = sc.priceRows;
+  const H = 36 + rows.length * 70;
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Prices seen so far, by exchange">';
+  for (let a = lo; a <= hi; a += 1000) {
+    svg += '<line class="axis" x1="' + x(a) + '" x2="' + x(a) + '" y1="14" y2="' + (H - 24) + '" />';
+    svg += '<text x="' + x(a) + '" y="' + (H - 8) + '" text-anchor="middle">' + eur(a).replace(".00", "") + "</text>";
+  }
+  rows.forEach((r, k) => {
+    const y = 58 + k * 70;
+    svg += '<line class="track" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" />';
+    svg += '<text x="' + padL + '" y="' + (y - 30) + '">' + r.text + "</text>";
+    const rp = pts.filter((p) => p.row === r.id);
+    for (let j = 1; j < rp.length; j++) {
+      svg += '<line x1="' + x(rp[j - 1].amount) + '" x2="' + x(rp[j].amount) + '" y1="' + y + '" y2="' + y + '" stroke="var(--' + r.color + ')" stroke-width="2" opacity="0.45" />';
+    }
+    rp.forEach((p, j) => {
+      const up = j % 2 === 0;
+      svg += '<circle cx="' + x(p.amount) + '" cy="' + y + '" r="' + (p.current ? 7 : 5) + '" fill="var(--' + r.color + ')"' + (p.current ? ' stroke="var(--ink)" stroke-width="2"' : "") + " />";
+      svg += '<text class="v" x="' + x(p.amount) + '" y="' + (up ? y - 12 : y + 20) + '" text-anchor="middle">' + eur(p.amount) + "</text>";
+    });
+  });
+  svg += "</svg>";
+  const wrap = document.createElement("div");
+  wrap.className = "plot";
+  wrap.innerHTML = svg;
+  box.appendChild(wrap);
+  if (!pts.length) {
+    const hint = document.createElement("p");
+    hint.className = "lead";
+    hint.textContent = "No price has reached this viewer yet. Step forward to see the first one.";
+    box.appendChild(hint);
+  }
+}
+
+function render(full) {
+  el("lead").textContent = scenario().lead;
+  renderTabs();
+  renderFlow();
+  renderDetail();
+  renderPrices();
+}
+
+el("next").onclick = () => { stopPlay(); setStep(state.step + 1); };
+el("back").onclick = () => { stopPlay(); setStep(state.step - 1); };
+el("restart").onclick = () => { stopPlay(); setStep(0); };
+el("play").onclick = () => {
+  if (state.timer) { stopPlay(); return; }
+  if (state.step >= steps().length - 1) state.step = 0;
+  el("play").textContent = "Pause";
+  render();
+  state.timer = setInterval(() => {
+    if (state.step >= steps().length - 1) { stopPlay(); return; }
+    setStep(state.step + 1);
+  }, 2600);
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { stopPlay(); setStep(state.step + 1); }
+  if (e.key === "ArrowLeft") { stopPlay(); setStep(state.step - 1); }
+});
+
+state.viewer = DATA.scenarios[0].defaultViewer;
+render();
+</script>

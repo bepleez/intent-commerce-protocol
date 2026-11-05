@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bepleez.com/schemas/intent.negotiation.json",
+  "name": "com.bepleez.shopping.intent.negotiation",
+  "title": "Intent, negotiation extension",
+  "description": "Extends the intent core with negotiation of price and terms over an offer: the act `counter` (an `offer` that answers another one, `responds_to` required). Negotiation is one way to answer an intent (spec § 0.1); the other answers (alternative, quote, deferral, decline) stay in the core. A firm counter-offer MUST be signed. Draft.",
+  "$ref": "#/$defs/com.bepleez.shopping.intent",
+  "$defs": {
+    "counter_body": {
+      "allOf": [
+        { "$ref": "intent.json#/$defs/offer_body" },
+        { "properties": { "offer": { "required": ["responds_to"] } } }
+      ]
+    },
+
+    "message": {
+      "title": "Negotiation message",
+      "description": "Message whose act is `counter`.",
+      "allOf": [
+        { "$ref": "intent.json#/$defs/envelope" },
+        { "properties": { "act": { "const": "counter" } }, "required": ["act"] },
+        { "required": ["body"], "properties": { "body": { "$ref": "#/$defs/counter_body" } } },
+        {
+          "description": "A firm counter-offer MUST be signed.",
+          "if": {
+            "properties": {
+              "body": { "properties": { "offer": { "properties": { "binding": { "const": "firm" } }, "required": ["binding"] } }, "required": ["offer"] }
+            },
+            "required": ["body"]
+          },
+          "then": { "required": ["signature"] }
+        }
+      ]
+    },
+
+    "com.bepleez.shopping.intent": {
+      "title": "Intent with negotiation",
+      "description": "A core message, or a negotiation message.",
+      "anyOf": [
+        { "$ref": "intent.json#/$defs/message" },
+        { "$ref": "#/$defs/message" }
+      ]
+    }
+  }
+}

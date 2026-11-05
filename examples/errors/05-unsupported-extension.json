@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-unsupported-extension",
+  "session_id": "x1",
+  "thread_id": "x1",
+  "seq": 14,
+  "sent_at": "2026-10-25T12:00:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "error",
+  "in_reply_to": "05-unsupported-extension-trigger",
+  "body": {
+    "code": "unsupported_extension",
+    "detail": "Critical extension com.example.loyalty is not supported."
+  },
+  "ai_disclosure": true
+}

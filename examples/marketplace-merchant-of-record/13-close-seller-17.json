@@ -1,0 +1,16 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "13-close-seller-17",
+  "session_id": "s1",
+  "thread_id": "s1-v17",
+  "seq": 2,
+  "sent_at": "2026-10-25T14:06:31Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-17.example/.well-known/ucp",
+  "act": "close",
+  "body": {
+    "reason": "not_awarded"
+  },
+  "ai_disclosure": true
+}

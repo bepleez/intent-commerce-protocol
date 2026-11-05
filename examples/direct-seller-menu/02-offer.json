@@ -1,0 +1,57 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-offer",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 1,
+  "sent_at": "2026-10-28T14:00:20Z",
+  "from": "https://seller-7.example/.well-known/ucp",
+  "to": "https://widget-gateway.example/.well-known/ucp",
+  "act": "offer",
+  "in_reply_to": "01-request",
+  "body": {
+    "offer": {
+      "offer_id": "o1",
+      "lines": [
+        {
+          "item": {
+            "gtin": "4710886123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 57900,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 57900,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 57900,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 59900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-10-28T15:00:00Z",
+      "personalized": true,
+      "accept_signature": "attested",
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "Good luck with your studies: I can do €579 instead of €599.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

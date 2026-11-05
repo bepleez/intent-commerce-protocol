@@ -1,0 +1,15 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03b-question-marketplace",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 2,
+  "sent_at": "2026-10-25T14:00:46Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "question",
+  "text": "A supplier would like to know: do you already own batteries for an 18 V platform?",
+  "lang": "en",
+  "ai_disclosure": true
+}

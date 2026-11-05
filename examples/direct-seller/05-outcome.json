@@ -1,0 +1,25 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-outcome",
+  "session_id": "d1",
+  "thread_id": "d1",
+  "seq": 4,
+  "sent_at": "2026-10-25T09:03:40Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "outcome",
+  "in_reply_to": "04-commit-ap2-checkout",
+  "body": {
+    "outcome": {
+      "commitment_ref": "04-commit-ap2-checkout",
+      "status": "paid",
+      "at": "2026-10-25T09:03:38Z",
+      "amount": {
+        "amount": 18000,
+        "currency": "EUR"
+      }
+    }
+  },
+  "ai_disclosure": true
+}

@@ -1,0 +1,63 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-counter-buyer",
+  "session_id": "d2",
+  "thread_id": "d2",
+  "seq": 3,
+  "sent_at": "2026-10-25T10:01:40Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "counter",
+  "in_reply_to": "02-offer",
+  "body": {
+    "offer": {
+      "offer_id": "o2",
+      "lines": [
+        {
+          "item": {
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 17500,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 17500,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 17500,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "terms": [
+        {
+          "type": "com.bepleez.vocab.term.delivery.free"
+        },
+        {
+          "type": "com.bepleez.vocab.term.delivery.date",
+          "value": "2026-11-04"
+        }
+      ],
+      "binding": "firm",
+      "valid_until": "2026-10-25T10:30:00Z",
+      "personalized": false,
+      "responds_to": "o1"
+    }
+  },
+  "text": "Can you do €175 with free delivery? I saw a lower price elsewhere.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

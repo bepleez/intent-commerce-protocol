@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "12-award-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 4,
+  "sent_at": "2026-10-25T14:06:30Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "award",
+  "body": {
+    "thread_id": "s1-v42",
+    "offer_id": "o2"
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,56 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-offer-seller-thread-b",
+  "session_id": "s1",
+  "thread_id": "t-b",
+  "seq": 1,
+  "sent_at": "2026-10-26T10:00:25Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "ai_disclosure": true,
+  "body": {
+    "offer": {
+      "offer_id": "b1",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "lm_perceuse_xyz18",
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 18900,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 18900,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 18900,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "indicative",
+      "personalized": true,
+      "accept_signature": "none",
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "189 EUR, free delivery.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

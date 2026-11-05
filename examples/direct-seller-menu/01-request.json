@@ -1,0 +1,32 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-request",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 1,
+  "sent_at": "2026-10-28T14:00:00Z",
+  "from": "https://widget-gateway.example/.well-known/ucp",
+  "to": "https://seller-7.example/.well-known/ucp",
+  "act": "request",
+  "body": {
+    "need": {
+      "items": [
+        {
+          "gtin": "4710886123456",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "text": "I like this laptop but €599 is a lot for me right now. I'm a student.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://widget-gateway.example/.well-known/ucp",
+    "channel": "widget",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-28T14:00:00Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

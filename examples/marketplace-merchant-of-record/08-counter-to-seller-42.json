@@ -1,0 +1,57 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "08-counter-to-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 3,
+  "sent_at": "2026-10-25T14:03:10Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "counter",
+  "in_reply_to": "04-offer-seller-42",
+  "body": {
+    "offer": {
+      "offer_id": "c1",
+      "responds_to": "o1",
+      "lines": [
+        {
+          "item": {
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 17500,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 17500,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 17500,
+          "currency": "EUR"
+        },
+        "tax_included": true
+      },
+      "terms": [
+        {
+          "type": "com.bepleez.vocab.term.delivery.free"
+        },
+        {
+          "type": "com.bepleez.vocab.term.delivery.date",
+          "value": "2026-11-03"
+        }
+      ],
+      "binding": "firm",
+      "valid_until": "2026-10-25T15:30:00Z",
+      "personalized": false
+    }
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "11-close-session",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 3,
+  "sent_at": "2026-10-26T10:02:17Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "close",
+  "ai_disclosure": true,
+  "body": {
+    "reason": "agreement_reached"
+  },
+  "text": "Agreement reached: the request is closed.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

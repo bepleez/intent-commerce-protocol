@@ -1,0 +1,60 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-counter-marketplace",
+  "session_id": "s1",
+  "thread_id": "t-a",
+  "seq": 2,
+  "sent_at": "2026-10-26T10:01:40Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "counter",
+  "ai_disclosure": true,
+  "in_reply_to": "05-counter-buyer",
+  "body": {
+    "offer": {
+      "offer_id": "a2",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "lm_perceuse_xyz18",
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 17500,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 17500,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 17500,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "personalized": true,
+      "accept_signature": "none",
+      "commitment_methods": [
+        "discount_code"
+      ],
+      "valid_until": "2026-10-26T12:00:00Z",
+      "responds_to": "bc1",
+      "supersedes": "a1"
+    }
+  },
+  "text": "I can go to 175 EUR, firm for 90 minutes.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

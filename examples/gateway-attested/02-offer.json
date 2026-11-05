@@ -1,0 +1,57 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-offer",
+  "session_id": "g1",
+  "thread_id": "g1",
+  "seq": 1,
+  "sent_at": "2026-10-25T10:00:40Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://chat-gateway.example/.well-known/ucp",
+  "act": "offer",
+  "in_reply_to": "01-request",
+  "body": {
+    "offer": {
+      "offer_id": "o1",
+      "lines": [
+        {
+          "item": {
+            "gtin": "3165140123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 19000,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 19000,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 19000,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-10-25T14:00:00Z",
+      "personalized": true,
+      "accept_signature": "attested",
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "Happy to help: €190 instead of €199, two batteries included.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,16 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01a-question-seller",
+  "session_id": "d2",
+  "thread_id": "d2",
+  "seq": 1,
+  "sent_at": "2026-10-25T10:00:10Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "question",
+  "in_reply_to": "01-request",
+  "text": "Is November 5 a hard deadline, or could you wait a few days for a lower price?",
+  "lang": "en",
+  "ai_disclosure": true
+}

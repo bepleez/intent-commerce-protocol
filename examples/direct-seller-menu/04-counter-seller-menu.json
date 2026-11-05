@@ -1,0 +1,102 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-counter-seller-menu",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 2,
+  "sent_at": "2026-10-28T14:01:40Z",
+  "from": "https://seller-7.example/.well-known/ucp",
+  "to": "https://widget-gateway.example/.well-known/ucp",
+  "act": "counter",
+  "in_reply_to": "03-counter-buyer",
+  "body": {
+    "offer": {
+      "offer_id": "o3",
+      "supersedes": "o1",
+      "responds_to": "o2",
+      "binding": "firm",
+      "valid_until": "2026-10-28T15:00:00Z",
+      "personalized": true,
+      "accept_signature": "attested",
+      "commitment_methods": [
+        "discount_code"
+      ],
+      "options": [
+        {
+          "option_id": "a",
+          "title": "Lower price",
+          "lines": [
+            {
+              "item": {
+                "gtin": "4710886123456",
+                "condition": "new"
+              },
+              "unit_price": {
+                "amount": 54900,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 54900,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 54900,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 59900,
+              "currency": "EUR"
+            }
+          }
+        },
+        {
+          "option_id": "b",
+          "title": "Free delivery",
+          "lines": [
+            {
+              "item": {
+                "gtin": "4710886123456",
+                "condition": "new"
+              },
+              "unit_price": {
+                "amount": 55900,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 55900,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 55900,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 59900,
+              "currency": "EUR"
+            }
+          },
+          "terms": [
+            {
+              "type": "com.bepleez.vocab.term.delivery.free"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "text": "€520 is too low for me, but here are two ways to meet you: €549, or €559 with free delivery. Your choice.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

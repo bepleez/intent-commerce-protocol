@@ -1,0 +1,16 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-close-no-longer-needed",
+  "session_id": "n4",
+  "thread_id": "n4",
+  "seq": 3,
+  "sent_at": "2026-10-25T11:20:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "close",
+  "body": {
+    "reason": "com.bepleez.vocab.reason.no_longer_needed"
+  },
+  "ai_disclosure": true
+}

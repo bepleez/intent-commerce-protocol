@@ -1,0 +1,23 @@
+Intent Commerce Protocol
+Copyright 2026 bepleez SAS
+
+This work (specification, JSON schemas, examples and tests) was initiated
+by bepleez SAS (https://bepleez.com) and is licensed under the Apache
+License, Version 2.0 (see LICENSE).
+
+Anyone who redistributes this work, modified or not, MUST keep this NOTICE
+file and the copyright notices, and MUST state any changes they made
+(Apache License 2.0, section 4).
+
+Names. The Apache License grants no right to use the names, trademarks or
+logos of bepleez SAS ("bepleez", "Intent Commerce Protocol", "The Intent
+Commerce Foundation") except to describe the origin of this work and to
+reproduce this NOTICE (Apache License 2.0, section 6). Use of these names
+for a modified version, or to claim compatibility, is governed by
+GOVERNANCE.md.
+
+Related works. This work is designed to extend, and to interoperate with,
+the Universal Commerce Protocol (UCP), the Agent2Agent protocol (A2A) and
+the Agent Payments Protocol (AP2). Those are separate works that belong to
+their authors and are used under their own licenses. Nothing in this
+repository claims their endorsement.

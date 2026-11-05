@@ -1,0 +1,36 @@
+{
+  "line_items": [
+    {
+      "id": "li_1",
+      "item": {
+        "id": "lm_perceuse_xyz18"
+      },
+      "quantity": 1
+    }
+  ],
+  "intent": {
+    "offer_id": "m2",
+    "thread_id": "s1"
+  },
+  "fulfillment": {
+    "methods": [
+      {
+        "id": "method_1",
+        "type": "shipping",
+        "line_item_ids": [
+          "li_1"
+        ],
+        "destinations": [
+          {
+            "id": "dest_1",
+            "street_address": "1 rue de l'Exemple",
+            "address_locality": "Lille",
+            "postal_code": "59000",
+            "address_country": "FR"
+          }
+        ],
+        "selected_destination_id": "dest_1"
+      }
+    ]
+  }
+}

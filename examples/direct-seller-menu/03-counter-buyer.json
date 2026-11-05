@@ -1,0 +1,59 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-counter-buyer",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 2,
+  "sent_at": "2026-10-28T14:01:10Z",
+  "from": "https://widget-gateway.example/.well-known/ucp",
+  "to": "https://seller-7.example/.well-known/ucp",
+  "act": "counter",
+  "in_reply_to": "02-offer",
+  "body": {
+    "offer": {
+      "offer_id": "o2",
+      "lines": [
+        {
+          "item": {
+            "gtin": "4710886123456",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 52000,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 52000,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 52000,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 59900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "indicative",
+      "personalized": true,
+      "responds_to": "o1"
+    }
+  },
+  "text": "Could you do €520?",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://widget-gateway.example/.well-known/ucp",
+    "channel": "widget",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-28T14:01:10Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

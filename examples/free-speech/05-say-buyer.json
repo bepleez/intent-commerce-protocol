@@ -1,0 +1,16 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-say-buyer",
+  "session_id": "f1",
+  "thread_id": "f1",
+  "seq": 4,
+  "sent_at": "2026-10-25T10:03:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "say",
+  "in_reply_to": "04-counter-seller",
+  "text": "I'm tempted, honestly. I'd just like to feel I got a real deal for a gift. Is there anything more you can do?",
+  "lang": "en",
+  "ai_disclosure": true
+}

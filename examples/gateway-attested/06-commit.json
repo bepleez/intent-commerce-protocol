@@ -1,0 +1,30 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-commit",
+  "session_id": "g1",
+  "thread_id": "g1",
+  "seq": 3,
+  "sent_at": "2026-10-25T10:03:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://chat-gateway.example/.well-known/ucp",
+  "act": "commit",
+  "in_reply_to": "05-accept",
+  "body": {
+    "commitment": {
+      "method": "discount_code",
+      "offer_id": "o3",
+      "total": {
+        "amount": 18200,
+        "currency": "EUR"
+      },
+      "code": "EXAMPLE-8F2K-91QD",
+      "expires_at": "2026-10-25T12:03:00Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "text": "Your code is ready, valid for two hours.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

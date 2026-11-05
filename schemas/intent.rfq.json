@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bepleez.com/schemas/intent.rfq.json",
+  "name": "com.bepleez.shopping.intent.rfq",
+  "title": "Intent, marketplace mode (RFQ)",
+  "description": "Extends the intent core with marketplace acts: `solicit`, `best_and_final`, `award` (spec § 4, 5.4, 6.5). Draft.",
+  "$ref": "#/$defs/com.bepleez.shopping.intent",
+  "$defs": {
+    "award_criterion": {
+      "type": "object",
+      "required": ["code", "weight"],
+      "properties": {
+        "code": { "$ref": "intent.json#/$defs/code" },
+        "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Weight in [0, 1]; the weights sum to 1 (to be checked by the agent)." }
+      }
+    },
+
+    "marketplace_rules": {
+      "title": "MarketplaceRules",
+      "description": "Marketplace rules, public by design (spec § 6.5). Award criteria are published (P2B regulation, spec § 10).",
+      "type": "object",
+      "required": ["merchant_of_record", "auction", "award_criteria"],
+      "properties": {
+        "merchant_of_record": {
+          "enum": ["marketplace", "seller"],
+          "description": "Who is the seller in the legal sense, i.e. who the buyer pays. `marketplace`: it sells and collects payment, sellers are suppliers (two tiers, spec § 5.4). `seller`: it only connects the parties."
+        },
+        "disclose_sellers": { "type": "boolean", "default": false, "description": "`marketplace` mode: sellers are named to the buyer in the options (`source.seller`)." },
+        "auction": { "enum": ["sealed", "open"] },
+        "max_rounds": { "type": "integer", "minimum": 1 },
+        "deadline": { "$ref": "intent.json#/$defs/timestamp" },
+        "best_and_final": { "type": "boolean", "description": "A final `best_and_final` round is planned." },
+        "award_criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/award_criterion" } },
+        "disclosure_to_losers": {
+          "type": "array",
+          "items": { "$ref": "intent.json#/$defs/code" },
+          "description": "What the marketplace reveals to an unsuccessful seller."
+        },
+        "relay": { "enum": ["relay", "direct"], "description": "`seller` mode: the marketplace relays messages, or puts the parties in direct contact." },
+        "fees": {
+          "type": "object",
+          "description": "How the marketplace is paid, published in its rules (spec § 5.6, 6.5). `commission`: charged to the sellers on their sales; the buyer's price is the sellers' price. `markup`: the marketplace sets its own price above the seller's. It is not part of the buyer's total, which is the marketplace's firm offer.",
+          "properties": {
+            "model": { "enum": ["commission", "markup"] },
+            "rate": { "type": "number", "minimum": 0, "maximum": 1, "description": "Fraction: 0.12 = 12 %." }
+          }
+        }
+      }
+    },
+
+    "solicit_body": {
+      "title": "Solicit body",
+      "description": "Solicitation of a seller (spec § 5.5). Carries, unaltered, what the buyer authorized to pass on: `constraints` with `counterparty` or `public` visibility, `checkout_mandate_open` as presented. The marketplace's additions carry `origin: marketplace`.",
+      "type": "object",
+      "required": ["request_ref", "need", "rules"],
+      "properties": {
+        "request_ref": { "$ref": "intent.json#/$defs/identifier", "description": "`message_id` of the buyer's request." },
+        "need": { "$ref": "intent.json#/$defs/need" },
+        "constraints": { "type": "array", "items": { "$ref": "intent.json#/$defs/constraint" } },
+        "checkout_mandate_open": { "$ref": "intent.ap2.json#/$defs/checkout_mandate_open", "description": "`seller` mode only." },
+        "rules": { "$ref": "#/$defs/marketplace_rules" }
+      },
+      "if": {
+        "properties": { "rules": { "properties": { "merchant_of_record": { "const": "marketplace" } }, "required": ["merchant_of_record"] } },
+        "required": ["rules"]
+      },
+      "then": {
+        "description": "`marketplace` mode: the marketplace is the mandate's merchant and verifies it itself; sellers do not receive it (spec § 5.5).",
+        "not": { "required": ["checkout_mandate_open"] }
+      }
+    },
+    "best_and_final_body": {
+      "type": "object",
+      "required": ["deadline"],
+      "properties": { "deadline": { "$ref": "intent.json#/$defs/timestamp" } }
+    },
+    "award_body": {
+      "type": "object",
+      "required": ["thread_id", "offer_id"],
+      "properties": {
+        "thread_id": { "$ref": "intent.json#/$defs/identifier", "description": "Selected thread." },
+        "offer_id": { "$ref": "intent.json#/$defs/identifier" }
+      }
+    },
+
+    "message": {
+      "title": "Marketplace message",
+      "description": "Message whose act belongs to marketplace mode.",
+      "allOf": [
+        { "$ref": "intent.json#/$defs/envelope" },
+        { "properties": { "act": { "enum": ["solicit", "best_and_final", "award"] } } },
+        { "if": { "properties": { "act": { "const": "solicit" } }, "required": ["act"] }, "then": { "required": ["body", "signature"], "properties": { "body": { "$ref": "#/$defs/solicit_body" } } } },
+        { "if": { "properties": { "act": { "const": "best_and_final" } }, "required": ["act"] }, "then": { "required": ["body"], "properties": { "body": { "$ref": "#/$defs/best_and_final_body" } } } },
+        { "if": { "properties": { "act": { "const": "award" } }, "required": ["act"] }, "then": { "required": ["body", "signature"], "properties": { "body": { "$ref": "#/$defs/award_body" } } } }
+      ]
+    },
+
+    "com.bepleez.shopping.intent": {
+      "title": "Intent with marketplace acts",
+      "description": "A core message, a negotiation message (`counter`, extension `.negotiation`, which marketplace mode relies on), or a marketplace-mode message. When this capability is active, the buyer's request is signed: it can be relayed to sellers (spec § 5.5).",
+      "allOf": [
+        {
+          "anyOf": [
+            { "$ref": "intent.json#/$defs/message" },
+            { "$ref": "intent.negotiation.json#/$defs/message" },
+            { "$ref": "#/$defs/message" }
+          ]
+        },
+        {
+          "if": { "properties": { "act": { "const": "request" } }, "required": ["act"] },
+          "then": { "required": ["signature"] }
+        }
+      ]
+    }
+  }
+}

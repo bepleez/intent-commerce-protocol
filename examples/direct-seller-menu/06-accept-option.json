@@ -1,0 +1,27 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-accept-option",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 4,
+  "sent_at": "2026-10-28T14:02:45Z",
+  "from": "https://widget-gateway.example/.well-known/ucp",
+  "to": "https://seller-7.example/.well-known/ucp",
+  "act": "accept",
+  "in_reply_to": "04-counter-seller-menu",
+  "body": {
+    "offer_id": "o3",
+    "option_id": "b"
+  },
+  "text": "I'll take the one with free delivery.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://widget-gateway.example/.well-known/ucp",
+    "channel": "widget",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-28T14:02:45Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

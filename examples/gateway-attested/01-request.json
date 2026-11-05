@@ -1,0 +1,32 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-request",
+  "session_id": "g1",
+  "thread_id": "g1",
+  "seq": 1,
+  "sent_at": "2026-10-25T10:00:00Z",
+  "from": "https://chat-gateway.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "request",
+  "body": {
+    "need": {
+      "items": [
+        {
+          "gtin": "3165140123456",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "text": "I'd like this drill, I don't want to pay full price. I'm chatting from a shopping assistant app.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://chat-gateway.example/.well-known/ucp",
+    "channel": "chat",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-25T10:00:00Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

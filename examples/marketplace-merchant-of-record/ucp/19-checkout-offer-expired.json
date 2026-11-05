@@ -1,0 +1,105 @@
+{
+  "ucp": {
+    "version": "2026-08-25",
+    "status": "success",
+    "payment_handlers": {}
+  },
+  "id": "chk_mp_5521",
+  "status": "incomplete",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "id": "li_1",
+      "item": {
+        "id": "lm_perceuse_xyz18",
+        "title": "18 V drill-driver (example)",
+        "price": 17800
+      },
+      "quantity": 1,
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 17800
+        },
+        {
+          "type": "total",
+          "amount": 17800
+        }
+      ]
+    }
+  ],
+  "intent": {
+    "offer_id": "m2",
+    "thread_id": "s1"
+  },
+  "fulfillment": {
+    "methods": [
+      {
+        "id": "method_1",
+        "type": "shipping",
+        "line_item_ids": [
+          "li_1"
+        ],
+        "selected_destination_id": "dest_1",
+        "destinations": [
+          {
+            "type": "shipping_address",
+            "id": "dest_1",
+            "street_address": "1 rue de l'Exemple",
+            "address_locality": "Lille",
+            "postal_code": "59000",
+            "address_country": "FR"
+          }
+        ],
+        "groups": [
+          {
+            "id": "package_1",
+            "line_item_ids": [
+              "li_1"
+            ],
+            "selected_option_id": "free_std",
+            "options": [
+              {
+                "id": "free_std",
+                "title": "Free delivery",
+                "carrier": "Exemple Transport",
+                "earliest_fulfillment_time": "2026-11-02T08:00:00Z",
+                "latest_fulfillment_time": "2026-11-03T18:00:00Z",
+                "totals": [
+                  {
+                    "type": "total",
+                    "amount": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "totals": [
+    {
+      "type": "subtotal",
+      "amount": 17800
+    },
+    {
+      "type": "fulfillment",
+      "amount": 0
+    },
+    {
+      "type": "total",
+      "amount": 17800
+    }
+  ],
+  "links": [],
+  "messages": [
+    {
+      "type": "error",
+      "code": "intent_offer_expired",
+      "path": "$.negotiation.offer_id",
+      "content": "Offer m2 expired before completion; request a new offer.",
+      "severity": "unrecoverable"
+    }
+  ]
+}

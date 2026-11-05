@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-invalid-transition",
+  "session_id": "x1",
+  "thread_id": "x1",
+  "seq": 12,
+  "sent_at": "2026-10-25T12:00:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "error",
+  "in_reply_to": "03-invalid-transition-trigger",
+  "body": {
+    "code": "invalid_transition",
+    "detail": "No open offer in this thread."
+  },
+  "ai_disclosure": true
+}

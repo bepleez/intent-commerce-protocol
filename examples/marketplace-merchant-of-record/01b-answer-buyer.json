@@ -1,0 +1,27 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01b-answer-buyer",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 2,
+  "sent_at": "2026-10-25T14:00:20Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "answer",
+  "in_reply_to": "01a-question-marketplace",
+  "body": {
+    "data": {
+      "constraints": [
+        {
+          "type": "com.bepleez.vocab.term.usage",
+          "value": "occasional_home",
+          "visibility": "counterparty"
+        }
+      ]
+    }
+  },
+  "text": "Occasional, at home. I'm watching my budget.",
+  "lang": "en",
+  "ai_disclosure": true
+}

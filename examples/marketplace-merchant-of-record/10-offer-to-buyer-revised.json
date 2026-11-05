@@ -1,0 +1,69 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "10-offer-to-buyer-revised",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 4,
+  "sent_at": "2026-10-25T14:04:10Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "in_reply_to": "07-counter-buyer",
+  "body": {
+    "offer": {
+      "offer_id": "m2",
+      "supersedes": "m1",
+      "responds_to": "b1",
+      "lines": [
+        {
+          "item": {
+            "gtin": "3165140123456",
+            "condition": "new",
+            "ucp_item_id": "lm_perceuse_xyz18"
+          },
+          "unit_price": {
+            "amount": 17800,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 17800,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 17800,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 19900,
+          "currency": "EUR"
+        }
+      },
+      "terms": [
+        {
+          "type": "com.bepleez.vocab.term.delivery.free"
+        },
+        {
+          "type": "com.bepleez.vocab.term.delivery.date",
+          "value": "2026-11-03"
+        }
+      ],
+      "binding": "firm",
+      "valid_until": "2026-10-25T17:30:00Z",
+      "personalized": true,
+      "commitment_methods": [
+        "ucp_checkout",
+        "ap2_checkout"
+      ]
+    }
+  },
+  "text": "€178, free delivery before November 3.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

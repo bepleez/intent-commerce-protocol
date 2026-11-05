@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-confirm",
+  "session_id": "e1",
+  "thread_id": "e1",
+  "seq": 5,
+  "sent_at": "2026-10-25T10:41:00Z",
+  "from": "https://principal.example/buyer-app",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "confirm",
+  "in_reply_to": "01-escalate",
+  "body": {
+    "decision_id": "dec1",
+    "choice": "counter"
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,26 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-accept",
+  "session_id": "g1",
+  "thread_id": "g1",
+  "seq": 3,
+  "sent_at": "2026-10-25T10:02:50Z",
+  "from": "https://chat-gateway.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "accept",
+  "in_reply_to": "04-offer-seller-last",
+  "body": {
+    "offer_id": "o3"
+  },
+  "text": "Deal, thank you.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://chat-gateway.example/.well-known/ucp",
+    "channel": "chat",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-25T10:02:50Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

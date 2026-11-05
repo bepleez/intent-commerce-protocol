@@ -1,0 +1,41 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "14b-disclose-buyer",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 6,
+  "sent_at": "2026-10-25T14:12:47Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "disclose",
+  "in_reply_to": "14a-request-disclosure-marketplace",
+  "body": {
+    "consent": {
+      "fields": [
+        "delivery_address"
+      ],
+      "purpose": "Ship the order",
+      "retention": "P30D",
+      "recipients": [
+        "https://marketplace.example/.well-known/ucp",
+        "https://seller-42.example/.well-known/ucp"
+      ],
+      "revocable": true,
+      "given_by": "principal-7c2f",
+      "given_at": "2026-10-25T14:12:47Z"
+    },
+    "values": {
+      "delivery_address": {
+        "name": "A. Example",
+        "line1": "12 Example Street",
+        "postal_code": "75000",
+        "city": "Paris",
+        "country": "FR"
+      }
+    }
+  },
+  "text": "Here it is, for this order only.",
+  "lang": "en",
+  "ai_disclosure": true
+}

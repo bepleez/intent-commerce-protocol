@@ -1,0 +1,24 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "15-outcome-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 6,
+  "sent_at": "2026-10-25T14:12:55Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "outcome",
+  "body": {
+    "outcome": {
+      "commitment_ref": "14-commit",
+      "status": "paid",
+      "at": "2026-10-25T14:12:38Z",
+      "amount": {
+        "amount": 17800,
+        "currency": "EUR"
+      }
+    }
+  },
+  "ai_disclosure": true
+}

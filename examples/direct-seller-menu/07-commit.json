@@ -1,0 +1,34 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "07-commit",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 3,
+  "sent_at": "2026-10-28T14:03:00Z",
+  "from": "https://seller-7.example/.well-known/ucp",
+  "to": "https://widget-gateway.example/.well-known/ucp",
+  "act": "commit",
+  "in_reply_to": "06-accept-option",
+  "body": {
+    "commitment": {
+      "method": "discount_code",
+      "offer_id": "o3",
+      "option_id": "b",
+      "total": {
+        "amount": 55900,
+        "currency": "EUR"
+      },
+      "code": "EXAMPLE-M3NU-55B9",
+      "additional_codes": [
+        "EXAMPLE-M3NU-SHIP"
+      ],
+      "expires_at": "2026-10-28T16:03:00Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "text": "Your codes are ready, valid for two hours: €559, delivery included (apply both codes at checkout).",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

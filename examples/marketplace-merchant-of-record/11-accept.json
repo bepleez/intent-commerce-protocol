@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "11-accept",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 5,
+  "sent_at": "2026-10-25T14:06:20Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "accept",
+  "in_reply_to": "10-offer-to-buyer-revised",
+  "body": {
+    "offer_id": "m2"
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

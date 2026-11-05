@@ -1,0 +1,26 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-request",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 1,
+  "sent_at": "2026-10-26T10:00:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "request",
+  "ai_disclosure": true,
+  "body": {
+    "need": {
+      "items": [
+        {
+          "ucp_item_id": "lm_perceuse_xyz18",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "text": "I am looking for this drill, budget around 170 EUR.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

@@ -1,0 +1,16 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03a-question-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 1,
+  "sent_at": "2026-10-25T14:00:42Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://marketplace.example/.well-known/ucp",
+  "act": "question",
+  "in_reply_to": "02-solicit-seller-42",
+  "text": "Does the buyer already own batteries for an 18 V platform? I can quote the tool alone or in a kit.",
+  "lang": "en",
+  "ai_disclosure": true
+}

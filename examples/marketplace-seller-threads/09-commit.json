@@ -1,0 +1,30 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "09-commit",
+  "session_id": "s1",
+  "thread_id": "t-a",
+  "seq": 3,
+  "sent_at": "2026-10-26T10:02:15Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "commit",
+  "ai_disclosure": true,
+  "in_reply_to": "08-accept",
+  "body": {
+    "commitment": {
+      "method": "discount_code",
+      "offer_id": "a2",
+      "total": {
+        "amount": 17500,
+        "currency": "EUR"
+      },
+      "code": "MKT-EXAMPLE-1",
+      "expires_at": "2026-10-26T12:15:00Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "text": "Here is your code.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

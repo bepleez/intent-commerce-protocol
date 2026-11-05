@@ -1,0 +1,72 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-solicit-seller-42",
+  "session_id": "s1",
+  "thread_id": "s1-v42",
+  "seq": 1,
+  "sent_at": "2026-10-25T14:00:30Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "solicit",
+  "profiles": [
+    "consumer_goods"
+  ],
+  "body": {
+    "request_ref": "01-request",
+    "need": {
+      "items": [
+        {
+          "gtin": "3165140123456",
+          "quantity": 1
+        }
+      ]
+    },
+    "constraints": [
+      {
+        "type": "com.bepleez.vocab.term.delivery.date",
+        "value": "2026-11-05",
+        "visibility": "counterparty",
+        "origin": "buyer"
+      },
+      {
+        "type": "com.bepleez.vocab.term.usage",
+        "value": "occasional_home",
+        "visibility": "counterparty",
+        "origin": "buyer"
+      },
+      {
+        "type": "com.bepleez.vocab.term.delivery.zone",
+        "value": "FR",
+        "visibility": "counterparty",
+        "origin": "marketplace"
+      }
+    ],
+    "rules": {
+      "merchant_of_record": "marketplace",
+      "disclose_sellers": false,
+      "auction": "sealed",
+      "max_rounds": 3,
+      "best_and_final": true,
+      "award_criteria": [
+        {
+          "code": "total_price",
+          "weight": 0.7
+        },
+        {
+          "code": "delivery_date",
+          "weight": 0.3
+        }
+      ],
+      "disclosure_to_losers": [
+        "own_rank"
+      ],
+      "fees": {
+        "model": "commission",
+        "rate": 0.12
+      }
+    }
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

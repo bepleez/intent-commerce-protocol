@@ -1,0 +1,23 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-say-buyer",
+  "session_id": "m1",
+  "thread_id": "m1",
+  "seq": 3,
+  "sent_at": "2026-10-28T14:02:30Z",
+  "from": "https://widget-gateway.example/.well-known/ucp",
+  "to": "https://seller-7.example/.well-known/ucp",
+  "act": "say",
+  "in_reply_to": "04-counter-seller-menu",
+  "text": "Delivery would cost me more than €10, so the second one suits me.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "attestation": {
+    "by": "https://widget-gateway.example/.well-known/ucp",
+    "channel": "widget",
+    "principal_authenticated": false,
+    "attested_at": "2026-10-28T14:02:30Z",
+    "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdhdGV3YXkifQ..ZXhhbXBsZS1nYXRld2F5LXNpZ25hdHVyZQ"
+  }
+}

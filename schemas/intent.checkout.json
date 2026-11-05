@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bepleez.com/schemas/intent.checkout.json",
+  "name": "com.bepleez.shopping.intent.checkout",
+  "title": "Intent Checkout Extension",
+  "description": "Extends the UCP checkout (`dev.ucp.shopping.checkout`): the checkout consumes an accepted and committed offer (`commit` with `ucp_checkout`). It redefines neither the quote (`quote`, UCP #929) nor the cart-change proposal (`offer`, UCP #738). The seller remains authoritative over the checkout state. Draft.",
+  "$defs": {
+    "error_code": {
+      "title": "Intent checkout error code",
+      "description": "Codes of the checkout `messages[]`, of type `error`.",
+      "type": "string",
+      "enum": [
+        "intent_offer_unknown",
+        "intent_offer_expired",
+        "intent_offer_not_committed",
+        "intent_offer_mismatch"
+      ]
+    },
+
+    "intent_object": {
+      "type": "object",
+      "description": "Negotiated offer to apply (input) and applied offer (output). The checkout total MUST equal `commitment.total` as long as the lines, quantities and currency are those of the offer. If they change, the offer no longer applies: the seller answers `intent_offer_mismatch`.",
+      "properties": {
+        "offer_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Offer accepted and then committed by the seller (`commit`). Replaces the previously submitted offer; an absent value or an update without `negotiation` removes the offer."
+        },
+        "thread_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Negotiation thread the offer comes from."
+        },
+        "applied": {
+          "type": "object",
+          "description": "Offer actually applied by the seller.",
+          "required": ["offer_id", "total"],
+          "properties": {
+            "offer_id": { "type": "string", "minLength": 1 },
+            "total": {
+              "$ref": "https://ucp.dev/schemas/common/types/amount.json",
+              "description": "Committed total, in ISO 4217 minor units (equal to `commitment.total`)."
+            }
+          },
+          "ucp_request": "omit"
+        }
+      },
+      "required": ["offer_id"]
+    },
+
+    "dev.ucp.shopping.checkout": {
+      "title": "Checkout with Intent",
+      "description": "Checkout extended with an accepted offer.",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/shopping/checkout.json" },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "$ref": "#/$defs/intent_object",
+              "ucp_request": {
+                "create": "optional",
+                "update": "optional",
+                "complete": "omit"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

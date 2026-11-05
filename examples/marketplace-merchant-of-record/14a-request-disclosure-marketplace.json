@@ -1,0 +1,21 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "14a-request-disclosure-marketplace",
+  "session_id": "s1",
+  "thread_id": "s1",
+  "seq": 6,
+  "sent_at": "2026-10-25T14:12:42Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "request_disclosure",
+  "body": {
+    "fields": [
+      "delivery_address"
+    ],
+    "purpose": "Ship the order"
+  },
+  "text": "To ship the order I need your delivery address. It will be passed only to the supplier that delivers it.",
+  "lang": "en",
+  "ai_disclosure": true
+}

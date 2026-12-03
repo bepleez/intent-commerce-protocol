@@ -167,9 +167,9 @@
 
     "option_source": {
       "title": "Option source",
-      "description": "Origin of an option in a marketplace offer (spec § 5.6). `seller_ref` is opaque and stable during the session; `seller` is present only if the marketplace rules allow it (`disclose_sellers`).",
+      "description": "Origin of an option in a marketplace offer (spec § 5.6). `source` itself is optional on an option; when present it carries at least one of `seller_ref` (opaque and stable during the session, lets a buyer group options of the same seller) or `seller` (only if the marketplace rules allow it, `disclose_sellers`).",
       "type": "object",
-      "required": ["seller_ref"],
+      "minProperties": 1,
       "properties": {
         "seller_ref": { "$ref": "#/$defs/identifier" },
         "seller": { "$ref": "#/$defs/agent_id" }

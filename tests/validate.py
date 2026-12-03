@@ -176,7 +176,8 @@ def main():
     # Several proposals from several sellers (spec § 5.6)
     c.expect("menu: option without pricing", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0].pop("pricing")), False)
     c.expect("menu: option without lines", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0].pop("lines")), False)
-    c.expect("menu: source without seller_ref", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0]["source"].pop("seller_ref")), False)
+    c.expect("menu: option without source (marketplace may hide sellers)", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0].pop("source")), True)
+    c.expect("menu: empty source", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0]["source"].pop("seller_ref")), False)
     c.expect("menu: seller named (disclose_sellers)", RFQ, mutate(menu, lambda m: m["body"]["offer"]["options"][0]["source"].update(
         seller="https://seller-42.example/.well-known/ucp")), True)
     c.expect("menu: firm offer without signature", RFQ, mutate(menu, lambda m: m.pop("signature")), False)

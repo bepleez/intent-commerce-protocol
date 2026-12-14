@@ -384,6 +384,18 @@ def main():
     c.check("menu: the accept behind the widget gateway is covered by an attestation (accept_signature attested)",
             not accept_signature_problems(menu_msg, sm["06-accept-option"]) and sm["06-accept-option"]["attestation"]["channel"] == "widget")
     c.expect("menu: offer with options only (no pricing) is valid", NEG, menu_msg, True)
+    # Sponsorship and proof (spec 6.3.1, 6.6.1)
+    sp = {"sponsored": True, "sponsor": {"name": "Brand X"}, "label": "Sponsored"}
+    c.expect("sponsorship: sponsored offer with sponsor and label", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sp)), True)
+    c.expect("sponsorship: sponsored option of a menu", NEG, mutate(menu_msg, lambda m: m["body"]["offer"]["options"][0].update(sp)), True)
+    c.expect("sponsorship: sponsored alone is valid", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sponsored=True)), True)
+    c.expect("sponsorship: label without sponsored", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(label="Sponsored")), False)
+    c.expect("sponsorship: sponsor with sponsored false", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sponsored=False, sponsor={"name": "Brand X"})), False)
+    c.expect("sponsorship: sponsor without a name", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sponsored=True, sponsor={})), False)
+    c.expect("sponsorship: the amount paid has no place in a sponsor", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sponsored=True, sponsor={"name": "B", "amount": 40})), False)
+    proof = {"format": "jwt", "token": "a.b.c", "jwks_uri": "https://marketplace.example/.well-known/jwks.json"}
+    c.expect("proof: commit with a verifiable proof", NEG, mutate(sm["07-commit"], lambda m: m["body"]["commitment"].update(proof=proof)), True)
+    c.expect("proof: without jwks_uri", NEG, mutate(sm["07-commit"], lambda m: m["body"]["commitment"].update(proof={"format": "jwt", "token": "a.b.c"})), False)
     c.expect("menu: commit option_id must be an identifier", NEG, mutate(sm["07-commit"], lambda m: m["body"]["commitment"].update(option_id=7)), False)
     com7 = sm["07-commit"]["body"]["commitment"]
     c.check("menu: the free-delivery option is delivered by an additional code, distinct from the price code",

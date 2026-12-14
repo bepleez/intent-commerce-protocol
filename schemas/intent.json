@@ -189,10 +189,28 @@
         "pricing": { "$ref": "#/$defs/pricing" },
         "terms": { "type": "array", "items": { "$ref": "#/$defs/term" } },
         "binding": { "enum": ["firm", "indicative"], "description": "Overrides the offer's `binding` for this option (spec § 5.6). A firm option MUST carry `valid_until`." },
-        "valid_until": { "$ref": "#/$defs/timestamp", "description": "Overrides the offer's `valid_until` for this option." }
+        "valid_until": { "$ref": "#/$defs/timestamp", "description": "Overrides the offer's `valid_until` for this option." },
+        "sponsored": { "type": "boolean", "description": "`true` if a party other than the author paid for this offer to be presented or to be improved (spec § 6.3.1). Absent means no declaration, not `false`." },
+        "sponsor": { "$ref": "#/$defs/sponsor", "description": "Who sponsors (spec § 6.3.1). Only with `sponsored: true`." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Disclosure text to show the buyer, in the language of the thread (spec § 6.3.1). Only with `sponsored: true`." }
       },
+      "allOf": [
+        { "if": { "anyOf": [{ "required": ["sponsor"] }, { "required": ["label"] }] }, "then": { "required": ["sponsored"], "properties": { "sponsored": { "const": true } } } }
+      ],
       "if": { "properties": { "binding": { "const": "firm" } }, "required": ["binding"] },
       "then": { "required": ["valid_until"] }
+    },
+
+    "sponsor": {
+      "title": "Sponsor",
+      "description": "The party that sponsors an offer (spec § 6.3.1): a name to show, optionally a reference to resolve it. The amount paid is never part of the protocol.",
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "ref": { "type": "string", "minLength": 1, "description": "Agent URL or other stable reference of the sponsor." }
+      },
+      "additionalProperties": false
     },
 
     "offer": {
@@ -218,9 +236,13 @@
         "partial_acceptance": { "type": "boolean", "default": false },
         "personalized": { "type": "boolean", "description": "`true` if the price results from an automated decision specific to this buyer (spec § 10)." },
         "commitment_methods": { "type": "array", "items": { "$ref": "#/$defs/code" } },
+        "sponsored": { "type": "boolean", "description": "`true` if a party other than the author paid for this offer to be presented or to be improved (spec § 6.3.1). Absent means no declaration, not `false`." },
+        "sponsor": { "$ref": "#/$defs/sponsor", "description": "Who sponsors (spec § 6.3.1). Only with `sponsored: true`." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Disclosure text to show the buyer, in the language of the thread (spec § 6.3.1). Only with `sponsored: true`." },
         "accept_signature": { "enum": ["agent", "attested", "none"], "default": "agent", "description": "What the author requires on the `accept` of this offer (spec § 3.3). `agent`: the buyer agent's `signature`. `attested`: a `signature` or a valid `attestation`. `none`: nothing; allowed only when `commitment_methods` lists only `discount_code`, which binds the seller alone." }
       },
       "allOf": [
+        { "if": { "anyOf": [{ "required": ["sponsor"] }, { "required": ["label"] }] }, "then": { "required": ["sponsored"], "properties": { "sponsored": { "const": true } } } },
         {
           "if": { "properties": { "accept_signature": { "const": "none" } }, "required": ["accept_signature"] },
           "then": { "required": ["commitment_methods"], "properties": { "commitment_methods": { "items": { "const": "discount_code" } } } }
@@ -275,13 +297,27 @@
         "checkout_id": { "type": "string", "minLength": 1, "description": "UCP checkout session (`ucp_checkout`)." },
         "code": { "type": "string", "minLength": 1, "description": "Single-use code, submitted in UCP's `discounts.codes` (`discount_code`)." },
         "additional_codes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "Further single-use codes that deliver the accepted terms (for example free delivery), applied together with `code` in the same `discounts.codes` (`discount_code` only, spec § 6.6)." },
-        "url": { "type": "string", "format": "uri", "description": "Payment link (`payment_link`)." }
+        "url": { "type": "string", "format": "uri", "description": "Payment link (`payment_link`)." },
+        "proof": { "$ref": "#/$defs/proof", "description": "Signed proof of the agreement a third party can verify offline (spec § 6.6.1)." }
       },
       "allOf": [
         { "if": { "properties": { "method": { "const": "ucp_checkout" } }, "required": ["method"] }, "then": { "required": ["checkout_id"] } },
         { "if": { "properties": { "method": { "const": "discount_code" } }, "required": ["method"] }, "then": { "required": ["code"] }, "else": { "not": { "required": ["additional_codes"] } } },
         { "if": { "properties": { "method": { "const": "payment_link" } }, "required": ["method"] }, "then": { "required": ["url"] } }
       ]
+    },
+
+    "proof": {
+      "title": "Proof of agreement",
+      "description": "A token signed by the seller or its marketplace that states the agreed terms (spec § 6.6.1). The receiver verifies it with the public keys at `jwks_uri`.",
+      "type": "object",
+      "required": ["format", "token", "jwks_uri"],
+      "properties": {
+        "format": { "const": "jwt" },
+        "token": { "type": "string", "minLength": 1 },
+        "jwks_uri": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
     },
 
     "consent": {

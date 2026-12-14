@@ -1,11 +1,12 @@
-# Intent Commerce Protocol — specification v0.12 (draft)
+# Intent Commerce Protocol — specification v0.13 (draft)
 
-Status: working draft (v0.12). Message `version`: `2026-10-25`.
+Status: working draft (v0.13). Message `version`: `2026-10-25`.
 
 Provisional capability name: `com.bepleez.shopping.intent` (see § 14, question 1). Normative words: **MUST**, **MUST NOT**, **SHOULD**, **MAY** (as in RFC 2119). Field names and codes are in English, for interoperability.
 
 ## Version history
 
+- **v0.13.** Sponsored offers and proof of agreement, both optional additions (§ 6.3.1, 6.6.1). An `offer`, or an option of a menu, MAY declare `sponsored`, `sponsor` and `label`, so that a buyer is told when someone other than the seller paid for an offer to be presented or improved. A `commit` MAY carry a `proof`: a signed token that states the agreed terms and that a third party verifies with public keys. The message `version` is unchanged.
 - **v0.12.** `option.source` and `source.seller_ref` become optional (§ 5.6): a marketplace MAY present its options without any seller reference, an option being identified by its `option_id` (the seller thread's `thread_id` in the comparison summary). `seller_ref` stays available as a hint to group options of the same seller. A `source`, when present, carries at least one of `seller_ref` or `seller`.
 - **v0.11.** Removed `question.topic` (a `question` has no structured body; its `text` is the question and MUST be present). Removed `declared` (and `buyer_declared` / `ontology_version` in `solicit`): a party no longer sends labels about its own intent; what a receiver infers from a `text` stays in its own log (§ 7.3). Removed `last_offer`: a party MAY say in `text` that an offer is its last, which has no structured meaning (§ 3.2). `reason` is optional on `reject`, `decline_to_offer` and `close`; when present it MUST come from a small closed public registry (§ 7.2) and MUST NOT disclose the sender's private motive. Breaking relative to v0.10 (draft, unpublished): the message `version` is unchanged.
 - **v0.10.** Menus from one seller (§ 5.9): any author MAY present an offer as a menu of complete alternatives (no hidden default; an `accept` names one option; at most 3 options SHOULD be offered in the direct flow). A new offer from the same author replaces the whole menu; `withdraw` and `reject` concern the whole menu; accepting one option makes the others lapse; options cannot be combined. The commitment gains `option_id` (required when the accepted offer is a menu) and `additional_codes` on a `discount_code` commitment (§ 6.6).
@@ -461,6 +462,20 @@ Aligned with schema.org `Product` and the UCP catalog: `ucp_item_id`, `gtin`, `s
 | `personalized` | yes | `true` if the price results from an automated decision specific to this buyer (§ 10) |
 | `commitment_methods[]` | no | Accepted commitment modes (§ 6.6) |
 | `accept_signature` | no | What the `accept` must carry: `agent` (default), `attested` or `none` (§ 3.3); `none` only with `discount_code` as the sole commitment method |
+| `sponsored` | no | `true` if a party other than the author paid for this offer to be presented or improved (§ 6.3.1) |
+| `sponsor` | no | `{ "name": …, "ref"?: … }`, only with `sponsored: true` (§ 6.3.1) |
+| `label` | no | Disclosure text for the buyer, only with `sponsored: true` (§ 6.3.1) |
+
+#### 6.3.1 Sponsored offers
+
+Commerce is paid for in more than one way: a brand or a seller can pay to have an offer presented, or to improve it. The protocol does not regulate that business; it requires that **the buyer is told**.
+
+- `sponsored: true` declares that someone other than the author of the offer paid for it to be presented or improved. An absent `sponsored` is no declaration; it does not mean `false`. The same three fields MAY appear on an option of a menu (§ 5.9), where they apply to that option only.
+- `sponsor` names the sponsor (`name`, to show; `ref`, an agent URL or other stable reference, to resolve). `label` is the text to show the buyer, in the language of the thread (for example « Sponsored »). `sponsor` and `label` MUST NOT appear without `sponsored: true`.
+- A party that relays or presents an offer (a marketplace, a buyer agent) MUST NOT remove, rewrite or hide `sponsored`, `sponsor` or `label`, and MUST show the `label`, or an equivalent in the buyer's language, wherever it shows the offer.
+- Sponsorship does not change what the other rules say. The price of an offer is the price of the offer: a sponsor's contribution, if any, is already inside `pricing`, and a firm offer binds its author as usual (§ 5.3). The amount a sponsor paid to the platform, and any bid or auction that led to the sponsorship, are **never** part of the protocol and MUST NOT be sent in an act.
+- A receiver MUST NOT treat a sponsored offer as better or worse than another because of the flag. Ranking and presentation remain the receiver's own, and an agent acting for a buyer SHOULD tell its principal when an offer it recommends is sponsored.
+
 
 ### 6.4 Claim (`Claim`)
 
@@ -517,7 +532,15 @@ Outside a marketplace, `marketplace` has no effect: the recipient is already the
 | `discount_code` | Single-use code; corresponds to `discounts.codes` of the UCP extension `dev.ucp.shopping.discount`. `additional_codes` (optional): further single-use codes that deliver the accepted terms (for example free delivery) and MUST be applied together with `code`, all in the same `discounts.codes`; `total` is the price paid with every code applied |
 | `payment_link` | Payment link |
 
-Common fields: `method`, `offer_id`, `total`, `expires_at`, `signature`, and `option_id` when the accepted offer is a menu (required then, § 5.9). Mode-specific fields: `checkout_id` (`ucp_checkout`, `ap2_checkout`), `code` and `additional_codes` (`discount_code`), `url` (`payment_link`), `merchant_authorization` (`ap2_checkout`). `total` MUST equal the total of the accepted offer, or of the accepted option for a menu.
+Common fields: `method`, `offer_id`, `total`, `expires_at`, `signature`, `proof` (optional, § 6.6.1), and `option_id` when the accepted offer is a menu (required then, § 5.9). Mode-specific fields: `checkout_id` (`ucp_checkout`, `ap2_checkout`), `code` and `additional_codes` (`discount_code`), `url` (`payment_link`), `merchant_authorization` (`ap2_checkout`). `total` MUST equal the total of the accepted offer, or of the accepted option for a menu.
+
+#### 6.6.1 Proof of agreement
+
+A `commit` MAY carry `proof`: `{ "format": "jwt", "token": …, "jwks_uri": … }`. The token is a JWT signed by the committing party (the seller, or the marketplace that sells in `marketplace` mode). Its claims state the agreed terms: at least the `offer_id`, the `total` and its currency, the item, the code or checkout the commitment delivers, an expiry, and a unique identifier (`jti`). When the accepted offer was sponsored (§ 6.3.1), the claims SHOULD say so (`sponsored`, `sponsor`), and MUST NOT carry the amount the sponsor paid.
+
+- A third party (a seller's shop, a payment agent, an auditor) verifies the token offline with the public keys at `jwks_uri`, and reads the agreed terms without access to the thread.
+- The `proof` does not replace the commitment's `signature` or change its meaning: `total` still MUST equal the total of the accepted offer or option.
+- A token is used once. How the party that sold records the use of a token (a `redeem` call, an order webhook) is outside this specification.
 
 ### 6.7 Decision awaited from a principal (`Decision`)
 `decision_id`, `question`, `options[]`, `recommended`, `deadline`, `context` (what the human must know to decide).

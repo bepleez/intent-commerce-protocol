@@ -25,6 +25,7 @@ RFQ = "https://bepleez.com/schemas/intent.rfq.json"
 AP2 = "https://bepleez.com/schemas/intent.ap2.json"
 NEG = "https://bepleez.com/schemas/intent.negotiation.json"
 CHECKOUT = "https://bepleez.com/schemas/intent.checkout.json"
+CATALOG = "https://bepleez.com/schemas/intent.catalog.json"
 UCP_BASE = "https://ucp.dev/schemas/"
 
 SIG = "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
@@ -384,6 +385,40 @@ def main():
     c.check("menu: the accept behind the widget gateway is covered by an attestation (accept_signature attested)",
             not accept_signature_problems(menu_msg, sm["06-accept-option"]) and sm["06-accept-option"]["attestation"]["channel"] == "widget")
     c.expect("menu: offer with options only (no pricing) is valid", NEG, menu_msg, True)
+    # Catalog extension (spec 8.2.1)
+    cat = load(EXAMPLES / "catalog" / "01-search-response.json")
+    K = "com.bepleez.shopping.intent.catalog"
+
+    def catalog_problems(resp):
+        """What the receiver checks beyond the schema: a sponsored variant and its disclosure message point at each other."""
+        problems, sponsored = [], set()
+        for i, p in enumerate(resp.get("products", [])):
+            for j, v in enumerate(p.get("variants", [])):
+                if (v.get(K) or {}).get("sponsored"):
+                    sponsored.add(f"$.products[{i}].variants[{j}]")
+        disclosed = {m["path"] for m in resp.get("messages", []) if m.get("code") == "sponsored" and m.get("presentation") == "disclosure"}
+        problems += [f"no disclosure for {p}" for p in sponsored - disclosed]
+        problems += [f"disclosure of a variant that is not sponsored: {p}" for p in disclosed - sponsored]
+        return problems
+
+    c.expect("catalog: search response with a sponsored negotiable variant", CATALOG + "#/$defs/search_response", cat, True)
+    c.check("catalog: the example's disclosure matches its sponsored variant", not catalog_problems(cat))
+    c.check("catalog: a sponsored variant without disclosure message is refused", bool(catalog_problems({**cat, "messages": []})))
+    c.check("catalog: a disclosure on a variant that is not sponsored is refused", bool(catalog_problems(
+        mutate(cat, lambda m: m["products"][0]["variants"][0][K].pop("sponsored")))))
+    ve = CATALOG + "#/$defs/variant_extension"
+    c.expect("catalog: negotiable without negotiation entry", ve, {"negotiable": True}, False)
+    c.expect("catalog: negotiation entry on a variant that is not negotiable", ve, mutate(cat, lambda m: None)["products"][0]["variants"][0][K] | {"negotiable": False}, False)
+    c.expect("catalog: not negotiable, not sponsored", ve, {"negotiable": False}, True)
+    c.expect("catalog: sponsored without negotiable", ve, {"sponsored": True}, False)
+    c.expect("catalog: label without sponsored", ve, {"negotiable": False, "label": "Sponsored"}, False)
+    c.expect("catalog: negotiation entry without item_ref", ve, mutate(cat, lambda m: m["products"][0]["variants"][0][K]["negotiation"].pop("item_ref"))["products"][0]["variants"][0][K], False)
+    c.expect("catalog: unknown transport", ve, mutate(cat, lambda m: m["products"][0]["variants"][0][K]["negotiation"].update(transports=["fax"]))["products"][0]["variants"][0][K], False)
+    dm = CATALOG + "#/$defs/disclosure_message"
+    c.expect("catalog: disclosure message", dm, cat["messages"][0], True)
+    c.expect("catalog: disclosure message that can be dismissed", dm, {**cat["messages"][0], "presentation": "notice"}, False)
+    c.expect("catalog: disclosure message without a variant path", dm, {**cat["messages"][0], "path": "$.products[0]"}, False)
+
     # Sponsorship and proof (spec 6.3.1, 6.6.1)
     sp = {"sponsored": True, "sponsor": {"name": "Brand X"}, "label": "Sponsored"}
     c.expect("sponsorship: sponsored offer with sponsor and label", NEG, mutate(menu_msg, lambda m: m["body"]["offer"].update(sp)), True)

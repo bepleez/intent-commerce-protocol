@@ -8,6 +8,7 @@ Draft, JSON Schema 2020-12, as in UCP. Design: `../spec/intent.md` (v0.11).
 | `intent.negotiation.json` | `….intent.negotiation` | Act `counter` (negotiation of price and terms) |
 | `intent.rfq.json` | `….negotiation.rfq` | Acts `solicit`, `best_and_final`, `award`, marketplace rules; passing the need to sellers (`solicit`: `request_ref`, `constraints`); `merchant_of_record` rules (who is the seller in the legal sense) |
 | `intent.ap2.json` | `….negotiation.ap2` | `checkout_mandate_open` in `request`, `ap2_checkout` commitment |
+| `intent.catalog.json` | `….intent.catalog` | Extends `dev.ucp.shopping.catalog`: `negotiable`, `sponsored`, `label`, `negotiation` on a variant; the sponsorship disclosure message |
 | `intent.checkout.json` | `….negotiation.checkout` | Extends `dev.ucp.shopping.checkout` with the `intent` object |
 
 Conventions:

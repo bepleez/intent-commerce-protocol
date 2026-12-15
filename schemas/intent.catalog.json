@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bepleez.com/schemas/intent.catalog.json",
+  "name": "com.bepleez.shopping.intent.catalog",
+  "title": "Intent Catalog Extension",
+  "description": "Extends the UCP catalog (`dev.ucp.shopping.catalog`, search and lookup): a variant says whether it is sponsored and whether the business will negotiate it, and how to start the negotiation. The extension only adds an object to the variant and a disclosure message to the response; it changes neither the price, nor the order, nor any field of the UCP catalog. Spec § 8.2.1.",
+  "$defs": {
+    "negotiation_entry": {
+      "title": "Negotiation entry",
+      "description": "How a buyer agent starts the negotiation of this variant (spec § 8.2.1). Present exactly when `negotiable` is `true`.",
+      "type": "object",
+      "required": ["transports", "agent", "item_ref", "expires_at"],
+      "properties": {
+        "transports": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["a2a", "mcp"] }, "description": "How to reach `agent`." },
+        "agent": { "type": "string", "format": "uri", "description": "UCP profile URL of the agent that negotiates (the seller's, or the marketplace's)." },
+        "item_ref": { "type": "string", "minLength": 1, "description": "Opaque reference. The buyer agent MUST NOT read or build it: it sends it unchanged as the item (`ucp_item_id`) of the `request` (spec § 5.2). It is valid until `expires_at`." },
+        "expires_at": { "$ref": "https://bepleez.com/schemas/intent.json#/$defs/timestamp", "description": "After this time the buyer agent searches again." }
+      }
+    },
+
+    "variant_extension": {
+      "title": "Variant extension",
+      "description": "The object carried by a catalog variant under the key `com.bepleez.shopping.intent.catalog`.",
+      "type": "object",
+      "required": ["negotiable"],
+      "properties": {
+        "negotiable": { "type": "boolean", "description": "`true` if the business accepts to negotiate this variant through the capability `com.bepleez.shopping.intent`." },
+        "sponsored": { "type": "boolean", "description": "`true` if a party other than the business paid for this variant to be presented or improved (spec § 6.3.1). Absent means no declaration, not `false`." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Disclosure text, the same as the content of the disclosure message of this variant. Only with `sponsored: true`." },
+        "negotiation": { "$ref": "#/$defs/negotiation_entry" }
+      },
+      "allOf": [
+        { "if": { "properties": { "negotiable": { "const": true } } }, "then": { "required": ["negotiation"] }, "else": { "not": { "required": ["negotiation"] } } },
+        { "if": { "required": ["label"] }, "then": { "required": ["sponsored"], "properties": { "sponsored": { "const": true } } } }
+      ]
+    },
+
+    "disclosure_message": {
+      "title": "Sponsorship disclosure message",
+      "description": "A UCP message of type `warning` with `presentation: disclosure` (the platform MUST display it next to the variant it points to and MUST NOT hide it). One per sponsored variant, `path` pointing at that variant (spec § 8.2.1).",
+      "type": "object",
+      "required": ["type", "code", "path", "content", "presentation"],
+      "properties": {
+        "type": { "const": "warning" },
+        "code": { "const": "sponsored" },
+        "path": { "type": "string", "pattern": "^\\$\\.products\\[\\d+\\]\\.variants\\[\\d+\\]$", "description": "JSONPath of the sponsored variant, in the same response." },
+        "content": { "type": "string", "minLength": 1 },
+        "content_type": { "enum": ["plain", "markdown"] },
+        "presentation": { "const": "disclosure" }
+      }
+    },
+
+    "search_response": {
+      "title": "Catalog search response, as extended",
+      "description": "The part of a `dev.ucp.shopping.catalog.search` response this extension adds to. Every other field is the UCP response's. What a schema cannot say: a variant with `sponsored: true` MUST have a disclosure message whose `path` points at it, and a disclosure message MUST point at a sponsored variant (spec § 8.2.1).",
+      "type": "object",
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "com.bepleez.shopping.intent.catalog": { "$ref": "#/$defs/variant_extension" } }
+                }
+              }
+            }
+          }
+        },
+        "messages": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

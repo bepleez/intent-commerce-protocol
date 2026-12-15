@@ -1,0 +1,63 @@
+{
+  "products": [
+    {
+      "id": "mkt-acer-aspire-5",
+      "title": "Acer Aspire 5 15 pouces",
+      "price_range": {
+        "min": {
+          "amount": 58900,
+          "currency": "EUR"
+        },
+        "max": {
+          "amount": 59900,
+          "currency": "EUR"
+        }
+      },
+      "variants": [
+        {
+          "id": "v-1",
+          "title": "Acer Aspire 5 15 pouces",
+          "price": {
+            "amount": 59900,
+            "currency": "EUR"
+          },
+          "com.bepleez.shopping.intent.catalog": {
+            "negotiable": true,
+            "sponsored": true,
+            "label": "Sponsored",
+            "negotiation": {
+              "transports": [
+                "mcp",
+                "a2a"
+              ],
+              "agent": "https://marketplace.example/agents/m1/.well-known/ucp",
+              "item_ref": "ref-opaque-1",
+              "expires_at": "2026-12-15T14:00:00Z"
+            }
+          }
+        },
+        {
+          "id": "v-2",
+          "title": "Acer Aspire 5 15 pouces",
+          "price": {
+            "amount": 58900,
+            "currency": "EUR"
+          },
+          "com.bepleez.shopping.intent.catalog": {
+            "negotiable": false
+          }
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "type": "warning",
+      "code": "sponsored",
+      "path": "$.products[0].variants[0]",
+      "content": "Sponsored",
+      "content_type": "plain",
+      "presentation": "disclosure"
+    }
+  ]
+}

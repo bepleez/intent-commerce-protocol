@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
 
+CAP = "com.bepleez.shopping.intent"
 CORE = "https://bepleez.com/schemas/intent.json"
 RFQ = "https://bepleez.com/schemas/intent.rfq.json"
 AP2 = "https://bepleez.com/schemas/intent.ap2.json"
@@ -497,9 +498,65 @@ def main():
     for name, text in (("README.md", (ROOT / "README.md").read_text(encoding="utf-8")), ("demo/replay.html", replay)):
         c.check(f"{name} shows the version of the specification", f"specification {version}" in text)
     c.check("schemas/README.md shows the version of the specification", f"({version})" in (ROOT / "schemas" / "README.md").read_text(encoding="utf-8"))
-    shown = [s["message"] for sc in json.JSONDecoder().raw_decode(replay, replay.index("const DATA = ") + 13)[0]["scenarios"] for s in sc["steps"]]
+    panels = [p for sc in json.JSONDecoder().raw_decode(replay, replay.index("const DATA = ") + 13)[0]["scenarios"] for s in sc["steps"] for p in s["panels"]]
+    shown = [p["json"] for p in panels if p["kind"] != "wire"]
     known = [load(p) for p in EXAMPLES.rglob("*.json")]
     c.check("demo: every message shown is an example, as it is now (otherwise run demo/build.py)", all(m in known for m in shown))
+
+    # Our messages inside UCP and A2A (spec 3.1, 8.1)
+    def a2a_problems(w, message):
+        """The A2A Message carries this message, unchanged, with the mapping of § 3.1."""
+        problems = []
+        data = [p for p in w["parts"] if "data" in p]
+        texts = [p["text"] for p in w["parts"] if "text" in p]
+        if len(data) != 1 or data[0]["data"] != {CAP: message} or data[0].get("mediaType") != "application/json":
+            problems.append("the data part is not the message")
+        if texts != ([message["text"]] if message.get("text") else []):
+            problems.append("the text part does not repeat the text")
+        if any(len({"text", "raw", "url", "data"} & set(p)) != 1 for p in w["parts"]):
+            problems.append("a part must have exactly one content field")
+        if (w["contextId"], w["taskId"], w["messageId"]) != (message["session_id"], message["thread_id"], message["message_id"]):
+            problems.append("contextId, taskId or messageId differ")
+        if w["extensions"] != [f"https://bepleez.com/spec/intent/{message['version']}"] or w["role"] not in ("ROLE_USER", "ROLE_AGENT"):
+            problems.append("extension not activated, or role unknown")
+        return problems
+
+    def common_versions(a, b, name=CAP):
+        return {e["version"] for e in a["ucp"]["capabilities"].get(name, [])} & {e["version"] for e in b["ucp"]["capabilities"].get(name, [])}
+
+    ds = EXAMPLES / "direct-seller-negotiation"
+    ds_offer, wrapped = load(ds / "02-offer.json"), load(ds / "ucp" / "02-offer-a2a.json")
+    seller_p, buyer_p = load(ds / "ucp" / "00a-seller-profile.json"), load(ds / "ucp" / "00b-buyer-profile.json")
+    c.check("A2A: 02-offer-a2a.json carries 02-offer.json, unchanged", not a2a_problems(wrapped, ds_offer))
+    c.check("A2A: a changed price inside the wrapped copy is caught",
+            bool(a2a_problems(mutate(wrapped, lambda w: w["parts"][0]["data"][CAP]["body"]["offer"]["pricing"]["total"].update(amount=1)), ds_offer)))
+    c.check("A2A: a task that is not the thread is caught", bool(a2a_problems(mutate(wrapped, lambda w: w.update(taskId="x")), ds_offer)))
+    for name in (CAP, CAP + ".negotiation"):
+        c.check(f"profiles: a common version of {name}, the one of the messages", ds_offer["version"] in common_versions(seller_p, buyer_p, name))
+    c.check("profiles: without our capability in one of them, nothing in common",
+            not common_versions(seller_p, mutate(buyer_p, lambda p: p["ucp"]["capabilities"].pop(CAP))))
+    c.check("profiles: our schema addresses are the published ones",
+            all(e["schema"] == load(ROOT / "schemas" / e["schema"].rsplit("/", 1)[1])["$id"]
+                for p in (seller_p, buyer_p) for n, es in p["ucp"]["capabilities"].items() if n.startswith(CAP) for e in es))
+    if args.ucp_schemas:
+        c.expect("profiles: the seller's is a valid UCP business profile", UCP_BASE + "profile.json", seller_p, True, "#/$defs/business_schema")
+        c.expect("profiles: the buyer's is a valid UCP platform profile", UCP_BASE + "profile.json", buyer_p, True, "#/$defs/platform_schema")
+        c.expect("profiles: a seller's a2a service without its endpoint is refused", UCP_BASE + "profile.json",
+                 mutate(seller_p, lambda p: p["ucp"]["services"]["dev.ucp.shopping"][0].pop("endpoint")), False, "#/$defs/business_schema")
+    ours = [p["json"] for p in panels if p["kind"] == "message"]
+    wires = [p["json"] for p in panels if p["kind"] == "wire"]
+    c.check("demo: every message of ours is also shown as A2A carries it", len(ours) == len(wires) > 0 and not any(a2a_problems(w, m) for w, m in zip(wires, ours)))
+
+    def at(doc, path):
+        for k in path:
+            doc = doc[k]
+        return doc
+
+    c.check("demo: what is marked as ours in A2A is the extension and the message",
+            all([at(p["json"], q) for q in p["ours"]] == [p["json"]["extensions"][0], p["json"]["parts"][0]["data"][CAP]] for p in panels if p["kind"] == "wire"))
+    c.check("demo: in UCP documents, everything of ours is marked, and nothing else",
+            all(("com.bepleez" in json.dumps(p["json"]) or "intent" in p["json"]) == bool(p["ours"])
+                and all(q[-1].startswith(CAP) or q == ["intent"] for q in p["ours"]) for p in panels if p["kind"] == "ucp"))
 
     # From the catalog to the checkout, one shop (spec 6.6, 8.2.1)
     cc = {p.stem: load(p) for p in sorted((EXAMPLES / "catalog-to-checkout").glob("*.json"))}
@@ -592,8 +649,13 @@ def main():
         quotes = [q for line in talk.splitlines() if line.startswith("- **") for q in re.findall(r"“(.+)”$", line)]
         c.check(f"chapters/{name}: the conversation is quoted word for word from the examples", len(quotes) > 2 and all(q in texts for q in quotes))
         blocks = re.findall(r"```json\n(.*?)```", text, re.S)
-        c.check(f"chapters/{name}: one JSON extract, 15 lines at most, taken from an example",
-                len(blocks) == 1 and len(blocks[0].splitlines()) <= 15 and any(squeeze(blocks[0]) in s for s in sources))
+        in_ucp = re.findall(r"```json\n(.*?)```", text.split("## What UCP already provides")[1], re.S)
+        c.check(f"chapters/{name}: one JSON extract, and at most one more about UCP, 15 lines at most, taken from an example",
+                len(blocks) - len(in_ucp) == 1 and len(in_ucp) <= 1
+                and all(len(b.splitlines()) <= 15 and any(squeeze(b) in s for s in sources) for b in blocks))
+        count = re.search(r"demo/replay\.html#([\w-]+)\), (\d+) (?:steps|messages)\.", text)
+        c.check(f"chapters/{name}: the number of steps is the demo's",
+                bool(count) and int(count[2]) == next(len(s["steps"]) for s in scenarios if s["id"] == count[1]))
     main_ones = [s for s in scenarios if "variation" not in s["number"]]
     c.check("demo: the scenarios follow the chapters, with the same titles",
             [s["chapter"] for s in main_ones] == list(chapters)

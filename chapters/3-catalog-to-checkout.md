@@ -52,7 +52,7 @@ The conversation now has a door in and a door out. The catalog says which produc
 
 ## What UCP already provides
 
-Almost everything here: the catalog search, the checkout, and the *Discount extension*, the part of UCP that applies codes. Our part is the small addition to the catalog and the conversation in the middle. A shop can also apply the agreement to its checkout directly, without a code, as in chapter 1 ([§ 8.2](../spec/intent.md#82-planned-capabilities-and-extensions)).
+Almost everything here: the catalog search, the checkout, and the *Discount extension*, the part of UCP that applies codes. Of the two UCP documents, only the catalog carries our extension. The checkout contains nothing of ours: only a discount code. The rest of our part is the conversation in the middle. A shop can also apply the agreement to its checkout directly, without a code, as in chapter 1 ([§ 8.2](../spec/intent.md#82-planned-capabilities-and-extensions)).
 
 ## Go further
 

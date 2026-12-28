@@ -19,7 +19,7 @@
   --seller-soft: #f8eadb;
   --ucp: #17795a;
   --ucp-soft: #dff1ea;
-  --lock: #7a8794;
+  --lock: #7a8794; --ours: #6a3fc0; --ours-soft: #ece5fa;
   --focus: #1f55d0;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -28,13 +28,13 @@
   :root:not([data-theme="light"]) {
     --bg: #0e151c; --surface: #16202a; --surface-2: #1d2a36; --ink: #e6edf3; --muted: #93a5b5; --line: #2a3a49;
     --buyer: #7ea6ff; --buyer-soft: #1a2b4d; --seller: #e8a45a; --seller-soft: #3a2a14;
-    --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --focus: #7ea6ff; color-scheme: dark;
+    --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --ours: #b79bff; --ours-soft: #2d2350; --focus: #7ea6ff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e151c; --surface: #16202a; --surface-2: #1d2a36; --ink: #e6edf3; --muted: #93a5b5; --line: #2a3a49;
   --buyer: #7ea6ff; --buyer-soft: #1a2b4d; --seller: #e8a45a; --seller-soft: #3a2a14;
-  --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --focus: #7ea6ff; color-scheme: dark;
+  --ucp: #5fcf9f; --ucp-soft: #14352a; --lock: #7f90a0; --ours: #b79bff; --ours-soft: #2d2350; --focus: #7ea6ff; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
@@ -95,6 +95,7 @@ header { display: flex; flex-direction: column; gap: 10px; }
 .row .arrow::after { content: ""; position: absolute; top: -4px; width: 0; height: 0; border: 5px solid transparent; }
 .row .arrow.right::after { right: -2px; border-left: 8px solid var(--c); border-right: 0; }
 .row .arrow.left::after { left: -2px; border-right: 8px solid var(--c); border-left: 0; }
+.row .arrow.both::before { content: ""; position: absolute; top: -4px; left: -2px; border: 5px solid transparent; border-right: 8px solid var(--c); border-left: 0; }
 .row .label {
   position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; max-width: 46%;
   font-family: var(--font-mono); font-size: 12px; background: var(--surface); padding: 1px 6px; border-radius: 6px; color: var(--c);
@@ -137,6 +138,14 @@ header { display: flex; flex-direction: column; gap: 10px; }
 details { border-top: 1px solid var(--line); padding-top: 10px; }
 summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 pre { margin: 10px 0 0; max-height: 300px; overflow: auto; background: var(--surface-2); border-radius: 10px; padding: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; }
+pre code { display: inline-block; min-width: 100%; font: inherit; }
+pre .line { display: block; border-left: 3px solid transparent; padding-left: 8px; }
+pre .line.mine { border-left-color: var(--ours); background: var(--ours-soft); }
+pre:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pnote { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.pkey { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; }
+.pkey span { border-left: 3px solid var(--line); padding: 0 8px; }
+.pkey .mine { border-left-color: var(--ours); background: var(--ours-soft); }
 
 .prices .plot { overflow-x: auto; }
 .prices svg { width: 100%; min-width: 520px; height: auto; display: block; }
@@ -219,7 +228,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
   <footer>
     <p><b>This is a replay, not a live system.</b> Every message comes from the examples of the specification. Merchants, buyers, prices, identifiers and signatures are invented. No agent is running here.</p>
-    <p>The green steps (catalog, checkout) belong to UCP, the Universal Commerce Protocol. They are shown to place the exchange; the checkout is specified outside this language. Specification and schemas: see the <a href="https://github.com/bepleez/intent-commerce-protocol">Intent Commerce Protocol repository</a> (draft).</p>
+    <p>The green steps (profiles, catalog, checkout) belong to UCP, the Universal Commerce Protocol. They are shown to place the exchange; in their JSON, the parts that are ours are marked. Specification and schemas: see the <a href="https://github.com/bepleez/intent-commerce-protocol">Intent Commerce Protocol repository</a> (draft).</p>
   </footer>
 </div>
 
@@ -350,7 +359,7 @@ function renderFlow() {
     const left = Math.min(a, b), right = Math.max(a, b);
     const ca = ((left + 0.5) / n) * 100, cb = ((right + 0.5) / n) * 100;
     const arrow = document.createElement("div");
-    arrow.className = "arrow " + (b > a ? "right" : "left");
+    arrow.className = "arrow " + (b > a ? "right" : "left") + (s.both ? " both" : "");
     arrow.style.left = ca + "%";
     arrow.style.width = (cb - ca) + "%";
     row.appendChild(arrow);
@@ -404,7 +413,7 @@ function renderDetail() {
   if (vis) {
     const route = document.createElement("div");
     route.className = "route";
-    route.textContent = name(s.from) + "  →  " + name(s.to) + (s.thread ? "   ·   thread " + s.thread : "");
+    route.textContent = name(s.from) + (s.both ? "  ⇄  " : "  →  ") + name(s.to) + (s.thread ? "   ·   thread " + s.thread : "");
     head.appendChild(route);
     const bd = document.createElement("div");
     bd.className = "badges";
@@ -460,14 +469,61 @@ function renderDetail() {
     d.appendChild(i);
   }
 
+  s.panels.forEach((p) => d.appendChild(jsonPanel(p)));
+}
+
+// JSON as JSON.stringify(value, null, 2) prints it, line by line, with the lines that are ours marked.
+function jsonLines(value, ours) {
+  const marked = new Set(ours.map((p) => JSON.stringify(p)));
+  const out = [];
+  (function walk(v, path, indent, before, after, mine) {
+    mine = mine || marked.has(JSON.stringify(path));
+    const list = Array.isArray(v);
+    const keys = v && typeof v === "object" ? Object.keys(v) : [];
+    if (!keys.length) { out.push({ text: indent + before + JSON.stringify(v) + after, mine: mine }); return; }
+    out.push({ text: indent + before + (list ? "[" : "{"), mine: mine });
+    keys.forEach((k, i) => walk(v[k], path.concat(list ? i : k), indent + "  ", list ? "" : JSON.stringify(k) + ": ", i < keys.length - 1 ? "," : "", mine));
+    out.push({ text: indent + (list ? "]" : "}") + after, mine: mine });
+  })(value, [], "", "", "", false);
+  return out;
+}
+
+function jsonPanel(p) {
   const det = document.createElement("details");
   const sm = document.createElement("summary");
-  sm.textContent = "Message as sent (JSON)";
+  sm.textContent = p.title;
   det.appendChild(sm);
+  if (p.note) {
+    const n = document.createElement("p");
+    n.className = "pnote";
+    n.textContent = p.note;
+    det.appendChild(n);
+  }
+  const ours = p.ours || [];
+  if (ours.length) {
+    const key = document.createElement("div");
+    key.className = "pkey";
+    [["mine", "Ours"], ["", "Ordinary " + p.base]].forEach((k) => {
+      const e = document.createElement("span");
+      e.className = k[0];
+      e.textContent = k[1];
+      key.appendChild(e);
+    });
+    det.appendChild(key);
+  }
   const pre = document.createElement("pre");
-  pre.textContent = JSON.stringify(s.message, null, 2);
+  pre.tabIndex = 0;
+  pre.setAttribute("aria-label", p.title);
+  const code = document.createElement("code");
+  jsonLines(p.json, ours).forEach((l) => {
+    const e = document.createElement("span");
+    e.className = "line" + (l.mine ? " mine" : "");
+    e.textContent = l.text + "\n";
+    code.appendChild(e);
+  });
+  pre.appendChild(code);
   det.appendChild(pre);
-  d.appendChild(det);
+  return det;
 }
 
 function renderPrices() {

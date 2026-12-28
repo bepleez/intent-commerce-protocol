@@ -6,7 +6,7 @@ Someone needs a drill for a weekend project, delivered before November 5. The sh
 
 ## Play the demo
 
-[Play “One shop, one conversation”](https://bepleez.github.io/intent-commerce-protocol/demo/replay.html#one-shop), 8 messages. All messages are invented.
+[Play “One shop, one conversation”](https://bepleez.github.io/intent-commerce-protocol/demo/replay.html#one-shop), 9 steps. All messages are invented.
 
 ## The conversation
 
@@ -48,11 +48,27 @@ Two agents ask, answer, explain and make offers in one thread, the way people do
 
 ## What UCP already provides
 
-UCP, the Universal Commerce Protocol, is an open standard that lets agents buy: it covers the catalog, the checkout and the order. We reuse it to find the seller's agent and to pay. Our part is the conversation between the displayed price and the checkout.
+UCP, the Universal Commerce Protocol, is an open standard that lets agents buy: it covers the catalog, the checkout and the order. Each agent publishes a UCP *profile*, a file that lists what it can do. In the seller's, our conversation sits beside UCP's checkout:
+
+```json
+"dev.ucp.shopping.checkout": [{
+  "version": "2026-08-25",
+  "spec": "https://ucp.dev/2026-08-25/specification/shopping/checkout",
+  "schema": "https://ucp.dev/2026-08-25/schemas/shopping/checkout.json"
+}],
+"com.bepleez.shopping.intent": [{
+  "version": "2026-10-25",
+  "spec": "https://bepleez.com/spec/intent",
+  "schema": "https://bepleez.com/schemas/intent.json",
+  "config": { "roles": ["seller_agent"], "profiles": ["consumer_goods"], "max_rounds": 6 }
+}]
+```
+
+The two agents use only what both profiles declare. If either one lacks ours, the buyer simply buys at the displayed price ([§ 8.1](../spec/intent.md#81-declaration-in-the-ucp-profile)). Our messages travel inside those of A2A, an open standard for agents to write to each other ([§ 3.1](../spec/intent.md#31-transport-a2a)).
 
 ## Go further
 
-- Messages: [`examples/direct-seller-negotiation/`](../examples/direct-seller-negotiation/)
+- Messages, profiles and one message as A2A carries it: [`examples/direct-seller-negotiation/`](../examples/direct-seller-negotiation/)
 - A variation where the words do most of the work: [play “Free speech”](https://bepleez.github.io/intent-commerce-protocol/demo/replay.html#one-shop-free-speech), messages in [`examples/free-speech/`](../examples/free-speech/)
 - Specification: [§ 5.2](../spec/intent.md#52-rules-of-speech), [§ 5.3](../spec/intent.md#53-offer-lifecycle), [§ 5.7](../spec/intent.md#57-direct-flow-buyer-and-seller-no-marketplace), [§ 5.8](../spec/intent.md#58-dialogue-understanding-the-intent)
 

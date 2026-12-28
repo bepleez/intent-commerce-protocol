@@ -4,12 +4,14 @@ The specification version shown on the page is read from the title of spec/inten
 
 Usage: python demo/build.py
 Reads examples/ and demo/template.html, writes demo/replay.html. No dependency.
+Also writes the one wrapped example, examples/direct-seller-negotiation/ucp/02-offer-a2a.json, from 02-offer.json.
 The scenarios follow the chapters of chapters/: same order, same titles. Each has its own
 address, demo/replay.html#<id>; an unknown address opens chapter 1.
 The page contains only the invented example data of this repository.
 """
 import json, glob, re, sys
 from pathlib import Path
+from a2a import CAPABILITY, wrap
 ROOT = Path(__file__).resolve().parent.parent
 EX = ROOT / "examples"
 HOST = {"buyer.example": "buyer", "marketplace.example": "marketplace", "seller-42.example": "seller42", "seller-17.example": "seller17", "chat-gateway.example": "gateway", "widget-gateway.example": "widget", "seller-7.example": "seller7", "shop.example": "shop"}
@@ -67,6 +69,33 @@ def prices_of(m):
     if "options" in o: return [(op["pricing"]["total"]["amount"], op["option_id"]) for op in o["options"]]
     return [(o["pricing"]["total"]["amount"], o["offer_id"])]
 
+# Who speaks to whom in A2A: the buyer's side is the client, a marketplace answers buyers and is the client of its sellers.
+SIDE = {"buyer": 0, "gateway": 0, "widget": 0, "marketplace": 1, "seller42": 2, "seller17": 2, "seller7": 2, "shop": 2}
+
+def wire(m): return wrap(m, SIDE[actor(m["from"])] < SIDE[actor(m["to"])])
+
+def ours_in(doc, path=()):
+    """Paths of what our capability adds to a UCP document: our keys, and the `intent` object of our checkout extension."""
+    found = []
+    for k, v in (doc.items() if isinstance(doc, dict) else enumerate(doc) if isinstance(doc, list) else ()):
+        if isinstance(k, str) and (k == CAPABILITY or k.startswith(CAPABILITY + ".") or (k == "intent" and not path)):
+            found.append([*path, k])
+        else:
+            found += ours_in(v, (*path, k))
+    return found
+
+# The closed JSON panels under a step. `ours`: paths of the parts that are ours; `base`: who the rest belongs to.
+def message_panels(m):
+    return [{"kind": "message", "title": "Our message (JSON)", "json": m},
+            {"kind": "wire", "title": "On the wire (A2A)", "json": wire(m), "base": "A2A", "ours": [["extensions", 0], ["parts", 0, "data", CAPABILITY]],
+             "note": "The same message, inside the A2A message that carries it. The conversation is contextId, the thread is taskId."
+                     + (" The words are repeated in a text part, for agents that read only text." if m.get("text") else "")}]
+
+def ucp_panel(doc, title="UCP message (JSON)"):
+    ours = ours_in(doc)
+    return {"kind": "ucp", "title": title, "json": doc, "base": "UCP", "ours": ours,
+            "note": "" if ours else "Everything here is ordinary UCP. Nothing is ours."}
+
 def build_step(m, ann, tier, hidden, prow, labelmap):
     b = m.get("body", {}); act = m["act"]
     badges = []
@@ -113,7 +142,7 @@ def build_step(m, ann, tier, hidden, prow, labelmap):
     return {
         "id": m["message_id"], "from": actor(m["from"]), "to": actor(m["to"]), "tier": tier, "thread": m["thread_id"], "act": act,
         "short": short, "title": ann["title"], "plain": ann["plain"], "facts": facts, "held": ann.get("held", []),
-        "insight": ann.get("insight"), "badges": badges, "message": m,
+        "insight": ann.get("insight"), "badges": badges, "panels": message_panels(m),
         "visibleTo": ann["visibleTo"], "hiddenReasons": hidden,
         "prices": [{"amount": a, "label": l, "row": prow(m, l)} for a, l in pr],
     }
@@ -226,7 +255,7 @@ ann_m = {
    visibleTo=BM),
 }
 ucp_ann = {
- "16-checkout-update-request": dict(title="The buyer's platform applies the offer", plain="Through UCP, the buyer's platform updates the marketplace's checkout and says which accepted offer to apply (m2). This step is specified by UCP and the checkout extension, not by the message language.", facts=[("Applies offer", "m2"), ("Line item", "1 × marketplace catalogue item")], short="update checkout"),
+ "16-checkout-update-request": dict(title="The buyer's platform applies the offer", plain="Through UCP, the buyer's platform updates the marketplace's checkout and says which accepted offer to apply (m2). The checkout is ordinary UCP; the small `intent` object that names the offer is our checkout extension.", facts=[("Applies offer", "m2"), ("Line item", "1 × marketplace catalogue item")], short="update checkout"),
  "17-checkout-ready": dict(title="The checkout is ready", plain="The marketplace's checkout shows €178.00 with free fulfilment and is ready to complete. It is signed by the merchant, which lets the buyer bind its closed payment mandate to exactly this checkout.", facts=[("Status", "ready_for_complete"), ("Subtotal", "€178.00"), ("Fulfilment", "€0.00"), ("Total", "€178.00"), ("Merchant signature", "present (sample)")], short="checkout ready"),
  "18-checkout-completed": dict(title="The purchase is completed", plain="The platform completes the checkout with the buyer's closed mandate and a payment instrument. UCP creates the order. The negotiation ended in a normal purchase.", facts=[("Status", "completed"), ("Total", "€178.00")], short="checkout completed"),
 }
@@ -245,7 +274,7 @@ for key in order:
         n = int(key[:2])
         frm, to = ("buyer", "marketplace") if n in (16,) else ("marketplace", "buyer")
         step = {"id": key, "from": frm, "to": to, "tier": "ucp", "thread": None, "act": "UCP checkout", "short": a["short"], "title": a["title"], "plain": a["plain"],
-                "facts": a["facts"], "held": [], "insight": None, "badges": ["UCP · outside this language"], "message": raw,
+                "facts": a["facts"], "held": [], "insight": None, "badges": ["UCP · our checkout extension"], "panels": [ucp_panel(raw)],
                 "visibleTo": BM, "hiddenReasons": hidden_for("ucp"), "prices": []}
         steps_m.append(step)
 
@@ -270,7 +299,24 @@ ann_d = {
  "05-accept": dict(title="The buyer accepts", tier="direct", plain="The buyer accepts offer o3, with a signature. The acceptance must come from the party that did not write the accepted offer.", held=["Before accepting, the buyer's agent checks the offer against the limits the shopper signed."], visibleTo=BS),
  "06-commit": dict(title="The seller commits", tier="direct", plain="The seller commits to €182.00 through a standard UCP checkout session, with the same total as the accepted offer. The payment then happens in the UCP checkout.", visibleTo=BS),
 }
-steps_d = []
+SELLER, BUYER = load(DD / "ucp" / "00a-seller-profile.json"), load(DD / "ucp" / "00b-buyer-profile.json")
+
+def shared(a, b):
+    """Capabilities that two UCP profiles have in common, with the highest version both declare."""
+    a, b = a["ucp"]["capabilities"], b["ucp"]["capabilities"]
+    both = {name: {e["version"] for e in a[name]} & {e["version"] for e in b[name]} for name in a if name in b}
+    return {name: max(v) for name, v in both.items() if v}
+
+def shared_facts(common):
+    names = lambda mine: ", ".join(n for n in common if n.startswith(CAPABILITY) == mine)
+    return [("Both declare, from UCP", names(False)), ("Both declare, ours", names(True)), ("Version of ours", common[CAPABILITY])]
+
+(DD / "ucp" / "02-offer-a2a.json").write_text(json.dumps(wire(Dm["02-offer"]), ensure_ascii=False, indent=2) + "\n")
+steps_d = [{"id": "profiles", "from": "buyer", "to": "seller42", "both": True, "tier": "ucp", "thread": None, "act": "UCP discovery", "short": "compare profiles",
+  "title": "The two agents find what they have in common",
+  "plain": "Each agent publishes a UCP profile: a file that lists what it can do. The two agents compare the files and use only what both declare. Here both declare our extension, so they can talk about the price. If it were missing from either profile, the buyer would simply buy at the displayed price.",
+  "facts": shared_facts(shared(SELLER, BUYER)), "held": [], "insight": None, "badges": ["before the conversation"],
+  "panels": [ucp_panel(SELLER, "Seller's profile (JSON)"), ucp_panel(BUYER, "Buyer's profile (JSON)")], "visibleTo": BS, "hiddenReasons": {}, "prices": []}]
 for key in sorted(Dm):
     a = dict(ann_d[key]); tier = a.pop("tier")
     hid = {}
@@ -342,7 +388,7 @@ ann_s = {
 steps_s = [{"id": "catalog-search-response", "from": "marketplace", "to": "buyer", "tier": "ucp", "thread": None, "act": "UCP catalog", "short": "catalog · 3 variants",
   "title": "The catalog says what can be negotiated", "plain": "A UCP catalog search returns three variants of the same laptop. The catalog extension marks the first as sponsored and negotiable, the second as negotiable, the third as neither. A UCP disclosure message tells the buyer about the sponsorship. The displayed prices do not change.",
   "facts": [("Variant 1", "€599.00 · negotiable · sponsored"), ("Variant 2", "€609.00 · negotiable"), ("Variant 3", "€589.00 · not negotiable"), ("Disclosure", "“Sponsored”, shown next to variant 1")],
-  "held": ["The amount paid for the sponsorship, and any auction behind it."], "insight": None, "badges": ["UCP · catalog extension"], "message": load(EX / "catalog" / "01-search-response.json"), "visibleTo": BK, "hiddenReasons": {}, "prices": []}]
+  "held": ["The amount paid for the sponsorship, and any auction behind it."], "insight": None, "badges": ["UCP · catalog extension"], "panels": [ucp_panel(load(EX / "catalog" / "01-search-response.json"))], "visibleTo": BK, "hiddenReasons": {}, "prices": []}]
 for key in sorted(Sp):
     a = dict(ann_s[key]); tier = a.pop("tier")
     steps_s.append(build_step(Sp[key], a, tier, {}, lambda m, l: "thread", None))
@@ -362,7 +408,7 @@ ann_c = {
 }
 ucp_c = {
  "00-catalog-search-response": dict(title="The catalog says the price can be discussed", short="catalog · negotiable", act="UCP catalog", badge="UCP · catalog extension", plain="A UCP catalog search returns a tent at €240.00. One addition to the ordinary answer says that this product is negotiable, which agent to write to, and which reference to quote.", facts=[("Price", "€240.00"), ("Negotiable", "yes"), ("Write to", "the shop's agent"), ("Reference", "ref-tent-41c8")]),
- "07-checkout-create-request": dict(title="The code goes into the checkout", short="create checkout", act="UCP checkout", badge="UCP · outside this language", plain="The buyer's agent opens an ordinary UCP checkout for the tent and adds the code, in the field UCP already has for discount codes.", facts=[("Line item", "1 × tent-2p"), ("Discount code", "TENT-4H7P")]),
+ "07-checkout-create-request": dict(title="The code goes into the checkout", short="create checkout", act="UCP checkout", badge="UCP · outside this language", plain="The buyer's agent opens an ordinary UCP checkout for the tent and adds the code, in the field UCP already has for discount codes. The checkout contains nothing of ours: only a discount code.", facts=[("Line item", "1 × tent-2p"), ("Discount code", "TENT-4H7P")]),
  "08-checkout-ready": dict(title="The checkout shows the agreed price", short="checkout ready", act="UCP checkout", badge="UCP · outside this language", plain="The shop applies the code. The tent is still listed at €240.00, the code takes €21.00 off, and the total is the €219.00 agreed in the conversation.", facts=[("Status", "ready_for_complete"), ("Subtotal", "€240.00"), ("Discount", "−€21.00"), ("Delivery", "€0.00"), ("Total", "€219.00")]),
  "09-checkout-completed": dict(title="The purchase is completed", short="checkout completed", act="UCP checkout", badge="UCP · outside this language", plain="The buyer pays €219.00 and UCP creates the order. The negotiation ended in a normal purchase.", facts=[("Status", "completed"), ("Total", "€219.00")]),
 }
@@ -374,7 +420,7 @@ for key in sorted({**Cc, **Cu}):
     else:
         a = ucp_c[key]; frm, to = ("buyer", "shop") if key.endswith("request") else ("shop", "buyer")
         steps_c.append({"id": key, "from": frm, "to": to, "tier": "ucp", "thread": None, "act": a["act"], "short": a["short"], "title": a["title"], "plain": a["plain"],
-                        "facts": a["facts"], "held": [], "insight": None, "badges": [a["badge"]], "message": Cu[key], "visibleTo": BP, "hiddenReasons": {}, "prices": []})
+                        "facts": a["facts"], "held": [], "insight": None, "badges": [a["badge"]], "panels": [ucp_panel(Cu[key])], "visibleTo": BP, "hiddenReasons": {}, "prices": []})
 
 # ---------------- one thread per seller scenario ----------------
 TD = EX / "marketplace-seller-threads"
@@ -413,7 +459,7 @@ DATA = {"scenarios": [
   "lead": "Two agents, one for the shopper and one for the shop, ask, answer, explain and make offers in one thread. Only an offer sets a price or a condition.",
   "defaultViewer": "buyer",
   "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "seller42", "name": "Seller", "role": "merchant"}],
-  "legend": [{"color": "buyer", "text": "Buyer ⇄ seller"}],
+  "legend": [{"color": "buyer", "text": "Buyer ⇄ seller"}, {"color": "ucp", "text": "UCP profiles"}],
   "priceRows": [{"id": "thread", "text": "Buyer ⇄ seller", "color": "buyer"}],
   "steps": steps_d},
  {"id": "one-shop-free-speech", "number": "1, variation", "name": "Free speech", "chapter": "1-one-shop.md", "points": P_SPEECH,

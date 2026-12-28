@@ -1,7 +1,7 @@
 {
   "messageId": "02-offer",
   "contextId": "d2",
-  "taskId": "d2",
+  "taskId": "task-d2",
   "role": "ROLE_AGENT",
   "extensions": [
     "https://bepleez.com/spec/intent/2026-10-25"

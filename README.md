@@ -12,7 +12,7 @@ A common language for a buyer's agent and a seller's agent to talk, make offers 
 
 The text is what a person could read. Next to it, each message carries a structure that agents can check: who speaks, which offer, at what price, until when.
 
-**Status: draft, specification v0.14.1.** The protocol is written as a capability of the [Universal Commerce Protocol](https://ucp.dev) (UCP), under the name `com.bepleez.shopping.intent`. It is a proposal: it is not endorsed by, nor part of, UCP.
+**Status: draft, specification v0.14.2.** The protocol is written as a capability of the [Universal Commerce Protocol](https://ucp.dev) (UCP), under the name `com.bepleez.shopping.intent`. It is a proposal: it is not endorsed by, nor part of, UCP.
 
 ## Discover it step by step
 

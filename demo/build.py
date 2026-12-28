@@ -72,7 +72,11 @@ def prices_of(m):
 # Who speaks to whom in A2A: the buyer's side is the client, a marketplace answers buyers and is the client of its sellers.
 SIDE = {"buyer": 0, "gateway": 0, "widget": 0, "marketplace": 1, "seller42": 2, "seller17": 2, "seller7": 2, "shop": 2}
 
-def wire(m): return wrap(m, SIDE[actor(m["from"])] < SIDE[actor(m["to"])])
+def wire(m):
+    """The server creates the task: the client's first message of a thread has no taskId. The task ids are invented."""
+    from_client = SIDE[actor(m["from"])] < SIDE[actor(m["to"])]
+    opens = from_client and m["seq"] == 1 and not m.get("in_reply_to")
+    return wrap(m, from_client, None if opens else "task-" + m["thread_id"])
 
 def ours_in(doc, path=()):
     """Paths of what our capability adds to a UCP document: our keys, and the `intent` object of our checkout extension."""
@@ -88,7 +92,8 @@ def ours_in(doc, path=()):
 def message_panels(m):
     return [{"kind": "message", "title": "Our message (JSON)", "json": m},
             {"kind": "wire", "title": "On the wire (A2A)", "json": wire(m), "base": "A2A", "ours": [["extensions", 0], ["parts", 0, "data", CAPABILITY]],
-             "note": "The same message, inside the A2A message that carries it. The conversation is contextId, the thread is taskId."
+             "note": "The same message, inside the A2A message that carries it. The conversation is contextId. "
+                     + ("The thread is taskId, an identifier created by the A2A server." if "taskId" in wire(m) else "There is no taskId yet: the A2A server, the agent that receives this first message, creates it.")
                      + (" The words are repeated in a text part, for agents that read only text." if m.get("text") else "")}]
 
 def ucp_panel(doc, title="UCP message (JSON)"):

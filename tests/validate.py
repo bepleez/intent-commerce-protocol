@@ -515,8 +515,11 @@ def main():
             problems.append("the text part does not repeat the text")
         if any(len({"text", "raw", "url", "data"} & set(p)) != 1 for p in w["parts"]):
             problems.append("a part must have exactly one content field")
-        if (w["contextId"], w["taskId"], w["messageId"]) != (message["session_id"], message["thread_id"], message["message_id"]):
-            problems.append("contextId, taskId or messageId differ")
+        if (w["contextId"], w["messageId"]) != (message["session_id"], message["message_id"]):
+            problems.append("contextId or messageId differ")
+        opens = w["role"] == "ROLE_USER" and message["seq"] == 1 and not message.get("in_reply_to")
+        if opens == ("taskId" in w):
+            problems.append("the server creates the taskId: none in the client's first message, one in every other")
         if w["extensions"] != [f"https://bepleez.com/spec/intent/{message['version']}"] or w["role"] not in ("ROLE_USER", "ROLE_AGENT"):
             problems.append("extension not activated, or role unknown")
         return problems
@@ -530,7 +533,12 @@ def main():
     c.check("A2A: 02-offer-a2a.json carries 02-offer.json, unchanged", not a2a_problems(wrapped, ds_offer))
     c.check("A2A: a changed price inside the wrapped copy is caught",
             bool(a2a_problems(mutate(wrapped, lambda w: w["parts"][0]["data"][CAP]["body"]["offer"]["pricing"]["total"].update(amount=1)), ds_offer)))
-    c.check("A2A: a task that is not the thread is caught", bool(a2a_problems(mutate(wrapped, lambda w: w.update(taskId="x")), ds_offer)))
+    c.check("A2A: an answer without its taskId is caught", bool(a2a_problems(mutate(wrapped, lambda w: w.pop("taskId")), ds_offer)))
+    first = {**wrapped, "messageId": "01-request", "role": "ROLE_USER"}
+    first_message = load(ds / "01-request.json")
+    first["parts"] = [{"data": {CAP: first_message}, "mediaType": "application/json"}] + ([{"text": first_message["text"]}] if first_message.get("text") else [])
+    c.check("A2A: a taskId chosen by the client in its first message is caught, and accepted without it",
+            bool(a2a_problems(first, first_message)) and not a2a_problems({k: v for k, v in first.items() if k != "taskId"}, first_message))
     for name in (CAP, CAP + ".negotiation"):
         c.check(f"profiles: a common version of {name}, the one of the messages", ds_offer["version"] in common_versions(seller_p, buyer_p, name))
     c.check("profiles: without our capability in one of them, nothing in common",
@@ -546,6 +554,8 @@ def main():
     ours = [p["json"] for p in panels if p["kind"] == "message"]
     wires = [p["json"] for p in panels if p["kind"] == "wire"]
     c.check("demo: every message of ours is also shown as A2A carries it", len(ours) == len(wires) > 0 and not any(a2a_problems(w, m) for w, m in zip(wires, ours)))
+    tasks = {(m["session_id"], m["thread_id"], w["taskId"]) for w, m in zip(wires, ours) if "taskId" in w}
+    c.check("demo: one task per thread, and a taskId is not the thread_id", len({t[2] for t in tasks}) == len({t[:2] for t in tasks}) and all(t[1] != t[2] for t in tasks))
 
     def at(doc, path):
         for k in path:

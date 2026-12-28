@@ -1,10 +1,12 @@
-"""Builds demo/replay.html: an interactive replay of the examples (spec v0.10).
+"""Builds demo/replay.html: an interactive replay of the examples.
+
+The specification version shown on the page is read from the title of spec/intent.md.
 
 Usage: python demo/build.py
 Reads examples/ and demo/template.html, writes demo/replay.html. No dependency.
 The page contains only the invented example data of this repository.
 """
-import json, glob, sys
+import json, glob, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EX = ROOT / "examples"
@@ -26,10 +28,11 @@ def offer_facts(o, extra=None):
     if "pricing" in o:
         f.append(("Total", eur(o["pricing"]["total"]["amount"]) + (" incl. tax" if o["pricing"].get("tax_included") else "")))
         if o["pricing"].get("list_price"): f.append(("List price", eur(o["pricing"]["list_price"]["amount"])))
+    if o.get("sponsored"): f.append(("Sponsored", (o.get("label") or "Sponsored") + (" · paid by " + o["sponsor"]["name"] if o.get("sponsor") else "")))
     if o.get("terms"): f.append(("Terms", "; ".join(term(t) for t in o["terms"])))
     for op in o.get("options", []):
         parts = [eur(op["pricing"]["total"]["amount"])] + ([op["title"]] if op.get("title") else []) + ["; ".join(term(t) for t in op.get("terms", []))] * bool(op.get("terms"))
-        if op.get("source"): parts.append("source " + op["source"]["seller_ref"])
+        if op.get("source"): parts.append("source " + (op["source"].get("seller_ref") or op["source"]["seller"]))
         f.append(("Option " + op["option_id"], " · ".join(parts)))
     if o.get("responds_to"): f.append(("Answers", o["responds_to"] + (" / " + o["responds_to_option"] if o.get("responds_to_option") else "")))
     if o.get("supersedes"): f.append(("Replaces", o["supersedes"]))
@@ -67,6 +70,7 @@ def build_step(m, ann, tier, hidden, prow, labelmap):
     badges = []
     if m.get("attestation"): badges.append("attested by gateway")
     if act in ("offer", "counter") and b["offer"].get("binding") == "firm": badges.append("firm offer")
+    if act in ("offer", "counter") and b["offer"].get("sponsored"): badges.append("sponsored")
     if m.get("signature"): badges.append("signed")
     if act in ("question", "answer", "request_disclosure", "disclose"): badges.append("dialogue")
     short = act
@@ -96,7 +100,7 @@ def build_step(m, ann, tier, hidden, prow, labelmap):
             if not m.get("signature"): facts.append(("Buyer signature", "none"))
         elif act == "commit":
             c = b["commitment"]
-            facts = [("Method", c["method"])] + ([("Option", c["option_id"])] if c.get("option_id") else []) + [("Checkout" if "checkout_id" in c else "Code", c.get("checkout_id") or c.get("code"))] + ([("Additional codes", ", ".join(c["additional_codes"]))] if c.get("additional_codes") else []) + [("Total", eur(c["total"]["amount"])), ("Valid until", c["expires_at"].replace("T", " ").replace("Z", " UTC"))]
+            facts = [("Method", c["method"])] + ([("Option", c["option_id"])] if c.get("option_id") else []) + [("Checkout" if "checkout_id" in c else "Code", c.get("checkout_id") or c.get("code"))] + ([("Additional codes", ", ".join(c["additional_codes"]))] if c.get("additional_codes") else []) + [("Total", eur(c["total"]["amount"])), ("Valid until", c["expires_at"].replace("T", " ").replace("Z", " UTC"))] + ([("Proof", "token anyone can check with the public keys at " + c["proof"]["jwks_uri"])] if c.get("proof") else [])
         elif act == "award": facts = [("Thread", b["thread_id"]), ("Offer", b["offer_id"])]
         elif act == "close": facts = [("Reason", b["reason"])] if b.get("reason") else []
         elif act == "outcome": facts = [("Status", b["outcome"]["status"]), ("Amount", eur(b["outcome"]["amount"]["amount"]))]
@@ -115,7 +119,7 @@ M = {Path(p).stem: load(p) for p in sorted(glob.glob(str(D / "*.json")))}
 U = {Path(p).stem: load(p) for p in sorted(glob.glob(str(D / "ucp" / "*.json")))}
 BM = ["buyer", "marketplace"]
 HID_BUYER_SELLERTIER = "This message is between the marketplace and a supplier. In this scenario the buyer deals only with the marketplace: it never sees supplier threads, supplier prices or the marketplace's counter-offers to suppliers."
-HID_SELLER_BUYERTIER = "This message belongs to the buyer–marketplace thread. A seller only sees its own thread with the marketplace: never the buyer's messages, mandate, intent label or counter-offers."
+HID_SELLER_BUYERTIER = "This message belongs to the buyer–marketplace thread. A seller only sees its own thread with the marketplace: never the buyer's messages, mandate or counter-offers."
 HID_OTHER_SELLER = "Each seller has a private thread with the marketplace (sealed auction). {v} never sees another seller's offers, counter-offers or the result of their negotiation."
 def hidden_for(tier, seller=None):
     h = {}
@@ -174,7 +178,7 @@ ann_m = {
  "03-solicit-seller-17": dict(title="The marketplace asks Seller 17", tier="seller",
    plain="The same request goes to Seller 17 in its own thread, with the same rules. Neither seller knows the other was asked.",
    facts=[("Request", "01-request"), ("Rules", "same as Seller 42 (public)")],
-   held=["No buyer identity, no mandate, no intent label, no budget."],
+   held=["No buyer identity, no mandate, no budget."],
    visibleTo=["marketplace", "seller17"], seller="seller17"),
  "04-offer-seller-42": dict(title="Seller 42 makes a firm offer", tier="seller",
    plain="Seller 42 answers the marketplace with a firm, signed offer: €180.00, free delivery, before November 3. A firm offer binds its author until it expires.",
@@ -254,7 +258,7 @@ ann_d = {
    visibleTo=BS),
  "01-request": dict(title="The buyer asks the seller", tier="direct",
    plain="The buyer's agent asks the seller's agent directly. There is no marketplace: one session, one thread. The open mandate names the seller as the merchant, so the seller can verify it.",
-   held=["The buyer's maximum budget is never put in a message.", "No intent label is sent: the default visibility keeps it from the seller."], visibleTo=BS),
+   held=["The buyer's maximum budget is never put in a message."], visibleTo=BS),
  "02-offer": dict(title="The seller makes a firm offer", tier="direct", plain="The seller answers with a firm, signed offer: €190.00, delivery before November 3, valid for a few hours.", visibleTo=BS),
  "03-counter-buyer": dict(title="The buyer counters", tier="direct", plain="The buyer counters at €175.00 with free delivery, saying it saw a lower price elsewhere. The counter is firm and signed. This act belongs to the negotiation extension: both agents must support it.", held=["Any proof of the other price. A claim like this can be attested or left unverifiable; the seller weighs it accordingly."], visibleTo=BS),
  "04-counter-seller": dict(title="The seller counters back", tier="direct", plain="The seller counters at €182.00 with free delivery before November 3. The new offer replaces its first one and answers the buyer's counter.", visibleTo=BS),
@@ -318,6 +322,26 @@ for key in sorted(Mn):
     a = dict(ann_n[key]); tier = a.pop("tier")
     steps_n.append(build_step(Mn[key], a, tier, {}, lambda m, l: "thread", None))
 
+# ---------------- sponsored offer scenario: UCP catalog, sponsorship, proof (v0.13, v0.14) ----------------
+SD = EX / "sponsored-offer"
+Sp = {Path(p).stem: load(p) for p in sorted(glob.glob(str(SD / "*.json")))}
+BK = ["buyer", "marketplace"]
+ann_s = {
+ "01-request": dict(title="The buyer starts from the catalog", tier="direct", plain="The buyer's agent picks the first variant and sends a request to the agent named in the catalog, with the opaque item reference unchanged. The text explains the situation.", held=["The buyer's maximum budget: the text only says the price is a little high."], visibleTo=BK),
+ "02-offer": dict(title="A sponsored offer, and it says so", tier="direct", plain="The marketplace offers €579.00 instead of €599.00. The offer declares that the brand paid for it to be improved: `sponsored`, the sponsor's name and the label to show the buyer.", held=["The amount the sponsor paid: it is never part of the protocol."], visibleTo=BK),
+ "03-counter-buyer": dict(title="The buyer counters", tier="direct", plain="Sponsorship changes nothing in the negotiation: the buyer counters at €560.00, as with any offer.", visibleTo=BK),
+ "04-counter-seller": dict(title="The marketplace moves once more", tier="direct", plain="€569.00. The new offer is sponsored too, so it carries the same declaration again.", visibleTo=BK),
+ "05-accept": dict(title="The buyer accepts", tier="direct", plain="The buyer's agent accepts offer o3, with a signature. It should tell its principal that the offer it recommends is sponsored.", visibleTo=BK),
+ "06-commit": dict(title="A commitment with proof", tier="direct", plain="The marketplace commits with a single-use code at €569.00 and adds a proof: a signed token that states the agreed terms, sponsorship included. A shop or an auditor can check it without seeing the conversation.", visibleTo=BK),
+}
+steps_s = [{"id": "catalog-search-response", "from": "marketplace", "to": "buyer", "tier": "ucp", "thread": None, "act": "UCP catalog", "short": "catalog · 3 variants",
+  "title": "The catalog says what can be negotiated", "plain": "A UCP catalog search returns three variants of the same laptop. The catalog extension marks the first as sponsored and negotiable, the second as negotiable, the third as neither. A UCP disclosure message tells the buyer about the sponsorship. The displayed prices do not change.",
+  "facts": [("Variant 1", "€599.00 · negotiable · sponsored"), ("Variant 2", "€609.00 · negotiable"), ("Variant 3", "€589.00 · not negotiable"), ("Disclosure", "“Sponsored”, shown next to variant 1")],
+  "held": ["The amount paid for the sponsorship, and any auction behind it."], "insight": None, "badges": ["UCP · catalog extension"], "message": load(EX / "catalog" / "01-search-response.json"), "visibleTo": BK, "hiddenReasons": {}, "prices": []}]
+for key in sorted(Sp):
+    a = dict(ann_s[key]); tier = a.pop("tier")
+    steps_s.append(build_step(Sp[key], a, tier, {}, lambda m, l: "thread", None))
+
 DATA = {"scenarios": [
  {"name": "Marketplace sells", "lead": "A buyer's agent, a marketplace that is the merchant of record, and two suppliers. The buyer sees one counterpart; the sellers negotiate behind the scenes. Pick a viewer to see what each party receives.",
   "defaultViewer": "marketplace",
@@ -349,8 +373,15 @@ DATA = {"scenarios": [
   "legend": [{"color": "buyer", "text": "Widget ⇄ seller"}],
   "priceRows": [{"id": "thread", "text": "Widget ⇄ seller", "color": "buyer"}],
   "steps": steps_n},
+ {"name": "A sponsored offer", "lead": "From the catalog to a provable agreement: the catalog says which variants are sponsored and negotiable, the offer declares who paid to improve it, and the commitment carries a proof anyone can check.",
+  "defaultViewer": "buyer",
+  "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "marketplace", "name": "Marketplace", "role": "seller"}],
+  "legend": [{"color": "buyer", "text": "Buyer ⇄ marketplace"}, {"color": "ucp", "text": "UCP catalog"}],
+  "priceRows": [{"id": "thread", "text": "Buyer ⇄ marketplace", "color": "buyer"}],
+  "steps": steps_s},
 ]}
 tpl = (ROOT / "demo" / "template.html").read_text()
-out = tpl.replace("/*DATA*/", json.dumps(DATA, ensure_ascii=False))
+version = re.search(r"specification (v[\d.]+)", (ROOT / "spec" / "intent.md").read_text().splitlines()[0]).group(1)
+out = tpl.replace("/*VERSION*/", version).replace("/*DATA*/", json.dumps(DATA, ensure_ascii=False))
 (ROOT / "demo" / "replay.html").write_text(out)
-print("steps:", len(steps_m), len(steps_d), len(steps_f), len(steps_g), len(steps_n), "bytes:", len(out))
+print("steps:", len(steps_m), len(steps_d), len(steps_f), len(steps_g), len(steps_n), len(steps_s), "bytes:", len(out))

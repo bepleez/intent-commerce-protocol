@@ -1,0 +1,61 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-offer",
+  "session_id": "p1",
+  "thread_id": "p1",
+  "seq": 1,
+  "sent_at": "2026-12-15T10:01:20Z",
+  "from": "https://marketplace.example/agents/m1/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "in_reply_to": "01-request",
+  "body": {
+    "offer": {
+      "offer_id": "o1",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "v-1",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 57900,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 57900,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 57900,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 59900,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-12-15T12:00:00Z",
+      "personalized": true,
+      "sponsored": true,
+      "sponsor": {
+        "name": "Northfield"
+      },
+      "label": "Sponsored",
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "€579 for this laptop. This offer is sponsored: the brand, Northfield, paid for it to be improved.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

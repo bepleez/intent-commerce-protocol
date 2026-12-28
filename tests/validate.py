@@ -8,7 +8,9 @@ the checkout extension against the real UCP schemas (optional).
 """
 import argparse
 import copy
+import base64
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -460,6 +462,44 @@ def main():
     c.expect("additional_codes: only with discount_code", NEG, mutate(sm["07-commit"], lambda m: m["body"]["commitment"].update(
         method="ucp_checkout", checkout_id="co-1")), False)
     c.expect("discount_code without additional_codes stays valid", NEG, mutate(sm["07-commit"], lambda m: m["body"]["commitment"].pop("additional_codes")), True)
+
+    # A sponsored offer, from the catalog to the proof (spec 6.3.1, 6.6.1, 8.2.1)
+    so = {p.stem: load(p) for p in sorted((EXAMPLES / "sponsored-offer").glob("*.json"))}
+    for name, ex in so.items():
+        c.expect(f"example sponsored-offer/{name}", NEG, ex, True)
+    entry = cat["products"][0]["variants"][0][K]["negotiation"]
+    c.check("sponsored offer: the request goes to the catalog's agent, with item_ref unchanged, before it expires",
+            so["01-request"]["to"] == entry["agent"] and so["01-request"]["body"]["need"]["items"][0]["ucp_item_id"] == entry["item_ref"]
+            and so["01-request"]["sent_at"] < entry["expires_at"])
+    c.check("sponsored offer: every offer of the seller is declared, no offer of the buyer is",
+            all(so[n]["body"]["offer"].get("sponsored") for n in ("02-offer", "04-counter-seller")) and "sponsored" not in so["03-counter-buyer"]["body"]["offer"])
+    com = so["06-commit"]["body"]["commitment"]
+    payload = com["proof"]["token"].split(".")[1]
+    claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    final = so["04-counter-seller"]["body"]["offer"]
+    c.check("proof: the token states the agreed terms and the sponsorship, never an amount paid by the sponsor",
+            (claims["offer_id"], claims["total"], claims["currency"], claims["code"], claims["item"], claims["sponsor"])
+            == (final["offer_id"], com["total"]["amount"], com["total"]["currency"], com["code"], final["lines"][0]["item"]["ucp_item_id"], final["sponsor"]["name"])
+            and com["total"] == final["pricing"]["total"]
+            and set(claims) == {"iss", "offer_id", "item", "total", "currency", "code", "sponsored", "sponsor", "exp", "jti"})
+
+    # The acts no other example shows, and a marketplace menu without `source` (spec 5.6)
+    for folder, schema in (("claim-reject-withdraw", CORE), ("marketplace-best-and-final", RFQ), ("marketplace-menu-without-source", RFQ)):
+        for p in sorted((EXAMPLES / folder).glob("*.json")):
+            c.expect(f"example {folder}/{p.stem}", schema, load(p), True)
+    c.expect("best_and_final needs the rfq extension", CORE, load(EXAMPLES / "marketplace-best-and-final" / "01-best-and-final.json"), False)
+    c.check("menu without source: no option names a seller", all(
+        "source" not in op for op in load(EXAMPLES / "marketplace-menu-without-source" / "01-offer.json")["body"]["offer"]["options"]))
+
+    # The READMEs and the demo follow the specification and the examples
+    version = re.search(r"specification (v[\d.]+) ", (ROOT / "spec" / "intent.md").read_text(encoding="utf-8")).group(1)
+    replay = (ROOT / "demo" / "replay.html").read_text(encoding="utf-8")
+    for name, text in (("README.md", (ROOT / "README.md").read_text(encoding="utf-8")), ("demo/replay.html", replay)):
+        c.check(f"{name} shows the version of the specification", f"specification {version}" in text)
+    c.check("schemas/README.md shows the version of the specification", f"({version})" in (ROOT / "schemas" / "README.md").read_text(encoding="utf-8"))
+    shown = [s["message"] for sc in json.JSONDecoder().raw_decode(replay, replay.index("const DATA = ") + 13)[0]["scenarios"] for s in sc["steps"]]
+    known = [load(p) for p in EXAMPLES.rglob("*.json")]
+    c.check("demo: every message shown is an example, as it is now (otherwise run demo/build.py)", all(m in known for m in shown))
 
     # Text as a first-class channel and the act `say` (spec § 3.2, v0.8)
     fs = {p.stem: load(p) for p in sorted((EXAMPLES / "free-speech").glob("*.json"))}

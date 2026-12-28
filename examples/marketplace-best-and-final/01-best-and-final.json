@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-best-and-final",
+  "session_id": "s3",
+  "thread_id": "s3-v42",
+  "seq": 4,
+  "sent_at": "2026-10-25T14:05:00Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "best_and_final",
+  "body": {
+    "deadline": "2026-10-25T14:15:00Z"
+  },
+  "text": "Last round: please send your final offer before 14:15 UTC.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

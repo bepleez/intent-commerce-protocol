@@ -1,0 +1,107 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "01-offer",
+  "session_id": "s4",
+  "thread_id": "s4",
+  "seq": 1,
+  "sent_at": "2026-10-25T14:01:50Z",
+  "from": "https://marketplace.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "body": {
+    "offer": {
+      "offer_id": "m1",
+      "binding": "firm",
+      "valid_until": "2026-10-25T17:30:00Z",
+      "personalized": true,
+      "options": [
+        {
+          "option_id": "opt-a",
+          "title": "Delivery before November 3",
+          "lines": [
+            {
+              "item": {
+                "gtin": "3165140123456",
+                "condition": "new",
+                "ucp_item_id": "mkt-drill-18"
+              },
+              "unit_price": {
+                "amount": 18000,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 18000,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 18000,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 19900,
+              "currency": "EUR"
+            }
+          },
+          "terms": [
+            {
+              "type": "com.bepleez.vocab.term.delivery.date",
+              "value": "2026-11-03"
+            }
+          ]
+        },
+        {
+          "option_id": "opt-b",
+          "title": "Free delivery before November 6",
+          "lines": [
+            {
+              "item": {
+                "gtin": "3165140123456",
+                "condition": "new",
+                "ucp_item_id": "mkt-drill-18"
+              },
+              "unit_price": {
+                "amount": 18300,
+                "currency": "EUR"
+              },
+              "quantity": 1,
+              "line_total": {
+                "amount": 18300,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "pricing": {
+            "total": {
+              "amount": 18300,
+              "currency": "EUR"
+            },
+            "tax_included": true,
+            "list_price": {
+              "amount": 19900,
+              "currency": "EUR"
+            }
+          },
+          "terms": [
+            {
+              "type": "com.bepleez.vocab.term.delivery.free"
+            },
+            {
+              "type": "com.bepleez.vocab.term.delivery.date",
+              "value": "2026-11-06"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "text": "Two proposals for this drill: €180 before November 3, or €183 with free delivery before November 6.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

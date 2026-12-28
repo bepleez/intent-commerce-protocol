@@ -1,0 +1,35 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-commit",
+  "session_id": "p1",
+  "thread_id": "p1",
+  "seq": 3,
+  "sent_at": "2026-12-15T10:03:20Z",
+  "from": "https://marketplace.example/agents/m1/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "commit",
+  "in_reply_to": "05-accept",
+  "body": {
+    "commitment": {
+      "method": "discount_code",
+      "offer_id": "o3",
+      "total": {
+        "amount": 56900,
+        "currency": "EUR"
+      },
+      "code": "NORTH-7Q2K",
+      "expires_at": "2026-12-15T12:03:20Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw",
+      "proof": {
+        "format": "jwt",
+        "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUifQ.eyJpc3MiOiJodHRwczovL21hcmtldHBsYWNlLmV4YW1wbGUiLCJvZmZlcl9pZCI6Im8zIiwiaXRlbSI6InYtMSIsInRvdGFsIjo1NjkwMCwiY3VycmVuY3kiOiJFVVIiLCJjb2RlIjoiTk9SVEgtN1EySyIsInNwb25zb3JlZCI6dHJ1ZSwic3BvbnNvciI6Ik5vcnRoZmllbGQiLCJleHAiOjE3OTczMzYyMDAsImp0aSI6ImFnci0wMDAxIn0.ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw",
+        "jwks_uri": "https://marketplace.example/.well-known/jwks.json"
+      }
+    }
+  },
+  "text": "Your code NORTH-7Q2K gives you €569. It is valid for two hours and can be used once.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

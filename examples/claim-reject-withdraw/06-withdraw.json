@@ -1,0 +1,19 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-withdraw",
+  "session_id": "w1",
+  "thread_id": "w1",
+  "seq": 3,
+  "sent_at": "2026-10-25T10:06:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "withdraw",
+  "body": {
+    "offer_id": "o2"
+  },
+  "text": "The last one was just sold in the shop. I have to withdraw this offer.",
+  "lang": "en",
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

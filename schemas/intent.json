@@ -3,7 +3,7 @@
   "$id": "https://bepleez.com/schemas/intent.json",
   "name": "com.bepleez.shopping.intent",
   "title": "Intent (core)",
-  "description": "Core of the common language of commerce agents (spec/intent.md v0.5): envelope, acts that answer an intent (request, offer, accept, commit, closing acts…), objects. Negotiation (`counter`) is the extension `.negotiation`. Draft. Unknown fields are ignored (spec § 8.4): no object closes `additionalProperties`. Checks that JSON Schema cannot express (total = sum of lines, `critical` ⊂ understood extensions, valid signature, state consistency) are left to the agent.",
+  "description": "Core of the common language of commerce agents (spec/intent.md): envelope, acts that answer an intent (request, offer, accept, commit, closing acts…), objects. Negotiation (`counter`) is the extension `.negotiation`. Draft. Unknown fields are ignored (spec § 8.4): no object closes `additionalProperties`. Checks that JSON Schema cannot express (total = sum of lines, `critical` ⊂ understood extensions, valid signature, state consistency) are left to the agent.",
   "$ref": "#/$defs/message",
   "$defs": {
     "reverse_domain_name": {

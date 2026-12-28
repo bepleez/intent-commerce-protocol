@@ -4,13 +4,15 @@ The specification version shown on the page is read from the title of spec/inten
 
 Usage: python demo/build.py
 Reads examples/ and demo/template.html, writes demo/replay.html. No dependency.
+The scenarios follow the chapters of chapters/: same order, same titles. Each has its own
+address, demo/replay.html#<id>; an unknown address opens chapter 1.
 The page contains only the invented example data of this repository.
 """
 import json, glob, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EX = ROOT / "examples"
-HOST = {"buyer.example": "buyer", "marketplace.example": "marketplace", "seller-42.example": "seller42", "seller-17.example": "seller17", "chat-gateway.example": "gateway", "widget-gateway.example": "widget", "seller-7.example": "seller7"}
+HOST = {"buyer.example": "buyer", "marketplace.example": "marketplace", "seller-42.example": "seller42", "seller-17.example": "seller17", "chat-gateway.example": "gateway", "widget-gateway.example": "widget", "seller-7.example": "seller7", "shop.example": "shop"}
 
 def actor(url): return HOST[url.split("//")[1].split("/")[0]]
 def load(path): return json.loads(Path(path).read_text())
@@ -81,7 +83,7 @@ def build_step(m, ann, tier, hidden, prow, labelmap):
     elif act == "commit": short = "commit · " + eur(b["commitment"]["total"]["amount"])
     elif act == "say": short = "say"
     elif act == "accept": short = "accept · " + b["offer_id"] + ("/" + b["option_id"] if b.get("option_id") else "")
-    elif act == "close": short = "close · not awarded"
+    elif act == "close": short = "close" + (" · " + b["reason"].split(".")[-1].replace("_", " ") if b.get("reason") else "")
     elif act == "award": short = "award"
     elif act == "solicit": short = "solicit"
     elif act == "outcome": short = "outcome · " + b["outcome"]["status"]
@@ -105,6 +107,9 @@ def build_step(m, ann, tier, hidden, prow, labelmap):
         elif act == "close": facts = [("Reason", b["reason"])] if b.get("reason") else []
         elif act == "outcome": facts = [("Status", b["outcome"]["status"]), ("Amount", eur(b["outcome"]["amount"]["amount"]))]
         else: facts = dialogue_facts(m) or []
+    skip = ann.get("skip", ())
+    badges = [x for x in badges if x not in skip]
+    facts = [f for f in facts if f[0] not in skip]
     return {
         "id": m["message_id"], "from": actor(m["from"]), "to": actor(m["to"]), "tier": tier, "thread": m["thread_id"], "act": act,
         "short": short, "title": ann["title"], "plain": ann["plain"], "facts": facts, "held": ann.get("held", []),
@@ -254,15 +259,15 @@ ann_d = {
    visibleTo=BS),
  "01b-answer-buyer": dict(title="The buyer answers", tier="direct",
    plain="The buyer says the date is firm, and allows the seller to know it (visibility: counterparty). The seller can now build its offer around the real constraint.",
-   held=["The reason behind it (a weekend project) stays in the text; no mandate field is revealed."],
+   held=["The reason behind it (a weekend project) stays in the text; no other limit of the shopper is revealed."],
    visibleTo=BS),
  "01-request": dict(title="The buyer asks the seller", tier="direct",
-   plain="The buyer's agent asks the seller's agent directly. There is no marketplace: one session, one thread. The open mandate names the seller as the merchant, so the seller can verify it.",
+   plain="The buyer's agent asks the seller's agent directly. The whole exchange is one thread. The message also carries a mandate: the limits the shopper signed for the agent, which the seller can check.",
    held=["The buyer's maximum budget is never put in a message."], visibleTo=BS),
  "02-offer": dict(title="The seller makes a firm offer", tier="direct", plain="The seller answers with a firm, signed offer: €190.00, delivery before November 3, valid for a few hours.", visibleTo=BS),
- "03-counter-buyer": dict(title="The buyer counters", tier="direct", plain="The buyer counters at €175.00 with free delivery, saying it saw a lower price elsewhere. The counter is firm and signed. This act belongs to the negotiation extension: both agents must support it.", held=["Any proof of the other price. A claim like this can be attested or left unverifiable; the seller weighs it accordingly."], visibleTo=BS),
+ "03-counter-buyer": dict(title="The buyer counters", tier="direct", plain="The buyer counters at €175.00 with free delivery, saying it saw a lower price elsewhere. The counter is firm and signed. Countering is an optional part of the language: both agents must support it.", held=["Any proof of the other price. A claim like this can be attested or left unverifiable; the seller weighs it accordingly."], visibleTo=BS),
  "04-counter-seller": dict(title="The seller counters back", tier="direct", plain="The seller counters at €182.00 with free delivery before November 3. The new offer replaces its first one and answers the buyer's counter.", visibleTo=BS),
- "05-accept": dict(title="The buyer accepts", tier="direct", plain="The buyer accepts offer o3, with a signature. The acceptance must come from the party that did not write the accepted offer.", held=["Before accepting, the buyer's agent checks the offer against the human's open mandate."], visibleTo=BS),
+ "05-accept": dict(title="The buyer accepts", tier="direct", plain="The buyer accepts offer o3, with a signature. The acceptance must come from the party that did not write the accepted offer.", held=["Before accepting, the buyer's agent checks the offer against the limits the shopper signed."], visibleTo=BS),
  "06-commit": dict(title="The seller commits", tier="direct", plain="The seller commits to €182.00 through a standard UCP checkout session, with the same total as the accepted offer. The payment then happens in the UCP checkout.", visibleTo=BS),
 }
 steps_d = []
@@ -277,7 +282,7 @@ Fm = {Path(p).stem: load(p) for p in sorted(glob.glob(str(FD / "*.json")))}
 ann_f = {
  "01-request": dict(title="A request, with words", tier="direct", plain="Every act travels with its structure and a text, as a person would add words to a proposal. Here the structure carries the item and the deadline; the text says it is a gift.", held=["The gift is only in the text: the structure does not declare it."], visibleTo=BS),
  "02-offer": dict(title="An offer that explains itself", tier="direct", plain="The seller reads the text, notices a gift, and says so in its own: two batteries included. The price and the date stay in the structure, which alone binds.", visibleTo=BS),
- "03-counter-buyer": dict(title="A price seen elsewhere, said in words", tier="direct", plain="The buyer mentions €165 elsewhere in the text only. The seller may read it as an unverifiable claim; the structure holds just the €175 counter-offer.", held=["The competitor price is not a field: nothing structured says it."], visibleTo=BS),
+ "03-counter-buyer": dict(title="A price seen elsewhere, said in words", tier="direct", plain="The buyer mentions €165 elsewhere in the text only. The seller may believe it or not; the structure holds just the €175 counter-offer.", held=["The competitor price is not a field: nothing structured says it."], visibleTo=BS),
  "04-counter-seller": dict(title="The seller answers with a counter-offer", tier="direct", plain="The seller moves to a new price and explains why in the text.", visibleTo=BS),
  "05-say-buyer": dict(title="Pure speech: say", tier="direct", plain="The buyer has an impression, not a proposal. It sends `say`: text only, no category, no effect on the thread state. The buyer agent does not classify its own speech; the seller interprets it.", insight=None, visibleTo=BS),
  "06-counter-seller": dict(title="The seller replies to the impression", tier="direct", plain="Having read the `say`, the seller makes a last move.", visibleTo=BS),
@@ -309,17 +314,17 @@ MD = EX / "direct-seller-menu"
 Mn = {Path(p).stem: load(p) for p in sorted(glob.glob(str(MD / "*.json")))}
 BW = ["widget", "seller7"]
 ann_n = {
- "01-request": dict(title="A shopper on a shop widget", tier="direct", plain="A person chats in the shop's negotiation widget. The widget gateway turns their words into a request and attests the channel (`widget`, person not authenticated).", held=["The shopper's budget is never put in a field: they only said €599 is a lot."], visibleTo=BW),
+ "01-request": dict(title="A shopper on a shop widget", tier="direct", plain="A student writes in the chat window of a shop. The window turns their words into a request for the shop's agent. How a shopper who signs nothing is handled is the subject of the appendix.", held=["The shopper's budget is never put in a field: they only said €599 is a lot."], visibleTo=BW),
  "02-offer": dict(title="A single opening offer", tier="direct", plain="The seller opens with one firm offer: €579 instead of €599. No menu yet: there is no reference to compose around.", visibleTo=BW),
- "03-counter-buyer": dict(title="The shopper asks for €520", tier="direct", plain="The shopper cannot sign, so the counter-offer is indicative.", visibleTo=BW),
+ "03-counter-buyer": dict(title="The shopper asks for €520", tier="direct", plain="The shopper names a price. This counter-offer is indicative: it opens a discussion and binds nobody.", visibleTo=BW),
  "04-counter-seller-menu": dict(title="Two ways to meet: a menu", tier="direct", plain="Instead of choosing for the shopper, the seller offers two firm options of the same value to it: €549, or €559 with free delivery. There is no hidden default: every alternative is an option, and the difference (free delivery) is a term of option b, not just words.", held=["The seller's cost of each option is never shown; a receiver must not infer it from the gap."], visibleTo=BW),
  "05-say-buyer": dict(title="The shopper thinks aloud", tier="direct", plain="Delivery would cost more than €10, so option b is better for them. A `say`: no effect on the thread.", visibleTo=BW),
- "06-accept-option": dict(title="Accepting one option", tier="direct", plain="The accept names the offer and the option (o3 / b). Option a lapses at once. The gateway's attestation is enough, because the offer asked for `attested`.", visibleTo=BW),
+ "06-accept-option": dict(title="Accepting one option", tier="direct", plain="The accept names the offer and the option (o3 / b). Option a lapses at once.", visibleTo=BW),
  "07-commit": dict(title="The commit names the option", tier="direct", plain="The seller commits with a single-use code, naming option b, at its total: €559. The free delivery of option b binds the seller like the price: a second code (additional_codes) delivers it, applied together with the first.", visibleTo=BW),
 }
 steps_n = []
 for key in sorted(Mn):
-    a = dict(ann_n[key]); tier = a.pop("tier")
+    a = dict(ann_n[key], skip=("attested by gateway", "Accept needs", "Attestation", "Buyer signature")); tier = a.pop("tier")
     steps_n.append(build_step(Mn[key], a, tier, {}, lambda m, l: "thread", None))
 
 # ---------------- sponsored offer scenario: UCP catalog, sponsorship, proof (v0.13, v0.14) ----------------
@@ -342,46 +347,127 @@ for key in sorted(Sp):
     a = dict(ann_s[key]); tier = a.pop("tier")
     steps_s.append(build_step(Sp[key], a, tier, {}, lambda m, l: "thread", None))
 
+# ---------------- catalog to checkout scenario ----------------
+CD = EX / "catalog-to-checkout"
+Cc = {Path(p).stem: load(p) for p in sorted(glob.glob(str(CD / "*.json")))}
+Cu = {Path(p).stem: load(p) for p in sorted(glob.glob(str(CD / "ucp" / "*.json")))}
+BP = ["buyer", "shop"]
+ann_c = {
+ "01-request": dict(title="The buyer starts from the catalog", tier="direct", plain="The buyer's agent writes to the agent named in the catalog. It copies the item reference from the catalog as it is, so the shop knows exactly which product is meant.", held=["The shopper's maximum budget: the text only says €240 is more than planned."], visibleTo=BP),
+ "02-offer": dict(title="The shop makes an offer", tier="direct", plain="€228.00 instead of €240.00, delivery included. The offer also says how an agreement would be delivered: a discount code.", visibleTo=BP),
+ "03-counter-buyer": dict(title="The buyer counters", tier="direct", plain="The buyer's agent proposes €210.00 and says why.", visibleTo=BP),
+ "04-counter-seller": dict(title="The shop moves once more", tier="direct", plain="€219.00, delivery included. This offer replaces the first one.", visibleTo=BP),
+ "05-accept": dict(title="The buyer accepts", tier="direct", plain="The buyer's agent accepts offer o3, with a signature.", visibleTo=BP),
+ "06-commit": dict(title="The agreement becomes a code", tier="direct", plain="The shop commits to €219.00 with a code that works once and expires after two hours. The price in the catalog is still €240.00.", visibleTo=BP),
+}
+ucp_c = {
+ "00-catalog-search-response": dict(title="The catalog says the price can be discussed", short="catalog · negotiable", act="UCP catalog", badge="UCP · catalog extension", plain="A UCP catalog search returns a tent at €240.00. One addition to the ordinary answer says that this product is negotiable, which agent to write to, and which reference to quote.", facts=[("Price", "€240.00"), ("Negotiable", "yes"), ("Write to", "the shop's agent"), ("Reference", "ref-tent-41c8")]),
+ "07-checkout-create-request": dict(title="The code goes into the checkout", short="create checkout", act="UCP checkout", badge="UCP · outside this language", plain="The buyer's agent opens an ordinary UCP checkout for the tent and adds the code, in the field UCP already has for discount codes.", facts=[("Line item", "1 × tent-2p"), ("Discount code", "TENT-4H7P")]),
+ "08-checkout-ready": dict(title="The checkout shows the agreed price", short="checkout ready", act="UCP checkout", badge="UCP · outside this language", plain="The shop applies the code. The tent is still listed at €240.00, the code takes €21.00 off, and the total is the €219.00 agreed in the conversation.", facts=[("Status", "ready_for_complete"), ("Subtotal", "€240.00"), ("Discount", "−€21.00"), ("Delivery", "€0.00"), ("Total", "€219.00")]),
+ "09-checkout-completed": dict(title="The purchase is completed", short="checkout completed", act="UCP checkout", badge="UCP · outside this language", plain="The buyer pays €219.00 and UCP creates the order. The negotiation ended in a normal purchase.", facts=[("Status", "completed"), ("Total", "€219.00")]),
+}
+steps_c = []
+for key in sorted({**Cc, **Cu}):
+    if key in Cc:
+        a = dict(ann_c[key]); tier = a.pop("tier")
+        steps_c.append(build_step(Cc[key], a, tier, {}, lambda m, l: "thread", None))
+    else:
+        a = ucp_c[key]; frm, to = ("buyer", "shop") if key.endswith("request") else ("shop", "buyer")
+        steps_c.append({"id": key, "from": frm, "to": to, "tier": "ucp", "thread": None, "act": a["act"], "short": a["short"], "title": a["title"], "plain": a["plain"],
+                        "facts": a["facts"], "held": [], "insight": None, "badges": [a["badge"]], "message": Cu[key], "visibleTo": BP, "hiddenReasons": {}, "prices": []})
+
+# ---------------- one thread per seller scenario ----------------
+TD = EX / "marketplace-seller-threads"
+Tm = {Path(p).stem: load(p) for p in sorted(glob.glob(str(TD / "*.json")))}
+ann_t = {
+ "01-request": dict(title="The buyer asks the marketplace", tier="direct", plain="The buyer's agent asks the marketplace for a drill, in the session's own thread (s1).", visibleTo=BM),
+ "02-offer-seller-thread-a": dict(title="A thread opens for seller A", tier="seller", plain="The marketplace opens a thread for the first seller that answered and relays its price: €185.00. The seller's name is masked.", held=["Who seller A is."], visibleTo=BM),
+ "03-offer-seller-thread-b": dict(title="Another thread opens for seller B", tier="seller", plain="The second seller answers €189.00, in a thread of its own. Neither seller sees the other's thread.", held=["Who seller B is."], visibleTo=BM),
+ "04-synthesis": dict(title="A summary to compare", tier="direct", plain="Back in the session's thread, the marketplace lists both current prices side by side. The summary only informs: nothing in it can be accepted. Talking and accepting happen in each seller's thread.", visibleTo=BM),
+ "05-counter-buyer": dict(title="The buyer counters seller A only", tier="seller", plain="The buyer's agent proposes €170.00 in seller A's thread. The marketplace relays it to that seller alone.", held=["Seller B never learns that this counter-offer exists."], visibleTo=BM),
+ "06-counter-marketplace": dict(title="Seller A comes down", tier="seller", plain="The answer arrives in the same thread: €175.00, now a firm offer.", visibleTo=BM),
+ "07-synthesis-updated": dict(title="The summary follows", tier="direct", plain="A new summary replaces the first: €175.00, firm, for seller A; €189.00, not firm, for seller B.", visibleTo=BM),
+ "08-accept": dict(title="The buyer accepts in seller A's thread", tier="seller", plain="The acceptance names the offer of seller A's thread.", visibleTo=BM),
+ "09-commit": dict(title="The marketplace commits", tier="seller", plain="The marketplace delivers the agreement as a single-use code, at €175.00.", visibleTo=BM),
+ "10-close-other-thread": dict(title="Seller B's thread is closed", tier="seller", plain="The other thread ends, with the reason “not awarded”.", visibleTo=BM),
+ "11-close-session": dict(title="The request is closed", tier="direct", plain="The session's own thread ends too: an agreement was reached.", visibleTo=BM),
+}
+steps_t = []
+for key in sorted(Tm):
+    a = dict(ann_t[key], skip=("Accept needs", "Buyer signature")); tier = a.pop("tier")
+    steps_t.append(build_step(Tm[key], a, tier, {}, lambda m, l: m["thread_id"], None))
+
+# What to remember, under the replay
+P_SPEECH = [["Ask before pricing", "Agents ask and answer to understand the need. A question never blocks the exchange and costs nothing."],
+            ["Only an offer sets a price", "Words explain, hesitate and insist. A price or a condition counts only when it is in the structured part of an offer."],
+            ["What binds is signed", "Firm offers and commitments carry their author's signature. The purchase itself then happens in the ordinary checkout."]]
+P_WALLS = [["Understanding before pricing", "Before and between offers, parties ask and answer to understand the intent. Each answer carries who may see it. A seller's question reaches the buyer only through the marketplace."],
+           ["Walls by construction", "Every field carries a visibility. Each party receives only its own threads: the buyer's mandate, the other sellers' offers and the commission the marketplace charges sellers stay where they belong."],
+           ["What binds is signed", "Firm offers and commitments carry a signature. The commitment leads into the standard UCP checkout, which this language does not replace."]]
+P_CHAT = [P_SPEECH[0], P_SPEECH[1],
+          ["The offer says what accepting needs", "The buyer agent's signature, an attestation from the gateway, or nothing when the commitment binds only the seller."]]
+
+# In the order of the chapters. `number` and `name` give the title of the chapter, or of a variation of it.
 DATA = {"scenarios": [
- {"name": "Marketplace sells", "lead": "A buyer's agent, a marketplace that is the merchant of record, and two suppliers. The buyer sees one counterpart; the sellers negotiate behind the scenes. Pick a viewer to see what each party receives.",
-  "defaultViewer": "marketplace",
-  "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "marketplace", "name": "Marketplace", "role": "merchant of record"}, {"id": "seller42", "name": "Seller 42", "role": "supplier"}, {"id": "seller17", "name": "Seller 17", "role": "supplier"}],
-  "legend": [{"color": "buyer", "text": "Buyer ⇄ marketplace"}, {"color": "seller", "text": "Marketplace ⇄ suppliers"}, {"color": "ucp", "text": "UCP checkout"}],
-  "priceRows": [{"id": "buyerTier", "text": "Buyer ⇄ marketplace", "color": "buyer"}, {"id": "sellerTier", "text": "Marketplace ⇄ suppliers", "color": "seller"}],
-  "steps": steps_m},
- {"name": "Direct to seller", "lead": "The simplest case: a buyer's agent and one seller's agent, no marketplace, with a negotiation in the middle. Every message is visible to both parties.",
+ {"id": "one-shop", "number": "1", "name": "One shop, one conversation", "chapter": "1-one-shop.md", "points": P_SPEECH,
+  "lead": "Two agents, one for the shopper and one for the shop, ask, answer, explain and make offers in one thread. Only an offer sets a price or a condition.",
   "defaultViewer": "buyer",
   "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "seller42", "name": "Seller", "role": "merchant"}],
   "legend": [{"color": "buyer", "text": "Buyer ⇄ seller"}],
   "priceRows": [{"id": "thread", "text": "Buyer ⇄ seller", "color": "buyer"}],
   "steps": steps_d},
- {"name": "Free speech", "lead": "Text is a first-class channel: every act carries words next to its structure, and `say` carries words alone. What matters to the price stays in the structure; the rest the receiver reads.",
+ {"id": "one-shop-free-speech", "number": "1, variation", "name": "Free speech", "chapter": "1-one-shop.md", "points": P_SPEECH,
+  "lead": "Text is a first-class channel: every act carries words next to its structure, and `say` carries words alone. What matters to the price stays in the structure; the rest the receiver reads.",
   "defaultViewer": "buyer",
   "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "seller42", "name": "Seller", "role": "merchant"}],
   "legend": [{"color": "buyer", "text": "Buyer ⇄ seller"}],
   "priceRows": [{"id": "thread", "text": "Buyer ⇄ seller", "color": "buyer"}],
   "steps": steps_f},
- {"name": "Behind a gateway", "lead": "A person talks through a chat assistant that cannot sign. The offer says what it requires to accept; a gateway attests where the act came from. Nothing here replaces the seller's own signatures.",
-  "defaultViewer": "gateway",
-  "actors": [{"id": "gateway", "name": "Chat gateway", "role": "carries the buyer"}, {"id": "seller42", "name": "Seller", "role": "merchant"}],
-  "legend": [{"color": "buyer", "text": "Gateway ⇄ seller"}],
-  "priceRows": [{"id": "thread", "text": "Gateway ⇄ seller", "color": "buyer"}],
-  "steps": steps_g},
- {"name": "A menu from one seller", "lead": "The seller does not choose for the shopper: it offers several alternatives of the same value to it, and the shopper picks one. The commit names the chosen option.",
+ {"id": "several-offers", "number": "2", "name": "Several offers to choose from", "chapter": "2-several-offers.md", "points": P_SPEECH,
+  "lead": "The shop does not choose for the shopper: it offers two alternatives at once, and the shopper picks one.",
   "defaultViewer": "widget",
-  "actors": [{"id": "widget", "name": "Widget gateway", "role": "carries the shopper"}, {"id": "seller7", "name": "Seller", "role": "merchant"}],
-  "legend": [{"color": "buyer", "text": "Widget ⇄ seller"}],
-  "priceRows": [{"id": "thread", "text": "Widget ⇄ seller", "color": "buyer"}],
+  "actors": [{"id": "widget", "name": "Shop chat", "role": "writes for the shopper"}, {"id": "seller7", "name": "Seller", "role": "merchant"}],
+  "legend": [{"color": "buyer", "text": "Shop chat ⇄ seller"}],
+  "priceRows": [{"id": "thread", "text": "Shop chat ⇄ seller", "color": "buyer"}],
   "steps": steps_n},
- {"name": "A sponsored offer", "lead": "From the catalog to a provable agreement: the catalog says which variants are sponsored and negotiable, the offer declares who paid to improve it, and the commitment carries a proof anyone can check.",
+ {"id": "catalog-to-checkout", "number": "3", "name": "From the catalog to the checkout", "chapter": "3-catalog-to-checkout.md", "points": P_SPEECH,
+  "lead": "The catalog says a price can be discussed, the agreement becomes a code that works once, and the shop's ordinary checkout applies it.",
+  "defaultViewer": "buyer",
+  "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "shop", "name": "Shop", "role": "merchant"}],
+  "legend": [{"color": "buyer", "text": "Buyer ⇄ shop"}, {"color": "ucp", "text": "UCP catalog and checkout"}],
+  "priceRows": [{"id": "thread", "text": "Buyer ⇄ shop", "color": "buyer"}],
+  "steps": steps_c},
+ {"id": "marketplace", "number": "4", "name": "A marketplace with several sellers", "chapter": "4-marketplace.md", "points": P_WALLS,
+  "lead": "A buyer's agent, a marketplace that sells under its own name, and two suppliers. The buyer sees one counterpart; the suppliers negotiate behind the scenes. Pick a viewer to see what each party receives.",
+  "defaultViewer": "marketplace",
+  "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "marketplace", "name": "Marketplace", "role": "merchant of record"}, {"id": "seller42", "name": "Seller 42", "role": "supplier"}, {"id": "seller17", "name": "Seller 17", "role": "supplier"}],
+  "legend": [{"color": "buyer", "text": "Buyer ⇄ marketplace"}, {"color": "seller", "text": "Marketplace ⇄ suppliers"}, {"color": "ucp", "text": "UCP checkout"}],
+  "priceRows": [{"id": "buyerTier", "text": "Buyer ⇄ marketplace", "color": "buyer"}, {"id": "sellerTier", "text": "Marketplace ⇄ suppliers", "color": "seller"}],
+  "steps": steps_m},
+ {"id": "marketplace-seller-threads", "number": "4, variation", "name": "One thread per seller", "chapter": "4-marketplace.md", "points": P_WALLS,
+  "lead": "The same marketplace, organised differently: the buyer talks with each seller in a separate thread, relayed by the marketplace, and reads a summary to compare.",
+  "defaultViewer": "buyer",
+  "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "marketplace", "name": "Marketplace", "role": "relays each seller"}],
+  "legend": [{"color": "seller", "text": "A seller's thread, relayed"}, {"color": "buyer", "text": "The session's thread: request and summary"}],
+  "priceRows": [{"id": "t-a", "text": "Seller A's thread", "color": "seller"}, {"id": "t-b", "text": "Seller B's thread", "color": "seller"}, {"id": "s1", "text": "Summary", "color": "buyer"}],
+  "steps": steps_t},
+ {"id": "sponsored-offers", "number": "5", "name": "Sponsored offers", "chapter": "5-sponsored-offers.md", "points": P_SPEECH,
+  "lead": "An offer says when someone else paid to improve it, from the catalog to the agreement, and the agreement carries a proof anyone can check.",
   "defaultViewer": "buyer",
   "actors": [{"id": "buyer", "name": "Buyer agent", "role": "for the shopper"}, {"id": "marketplace", "name": "Marketplace", "role": "seller"}],
   "legend": [{"color": "buyer", "text": "Buyer ⇄ marketplace"}, {"color": "ucp", "text": "UCP catalog"}],
   "priceRows": [{"id": "thread", "text": "Buyer ⇄ marketplace", "color": "buyer"}],
   "steps": steps_s},
+ {"id": "behind-a-chat", "number": "Appendix", "name": "Behind a chat", "chapter": "appendix-behind-a-chat.md", "points": P_CHAT,
+  "lead": "A person talks through a chat assistant that cannot sign. The offer says what it requires to accept; a gateway attests where the act came from. Nothing here replaces the seller's own signatures.",
+  "defaultViewer": "gateway",
+  "actors": [{"id": "gateway", "name": "Chat gateway", "role": "carries the buyer"}, {"id": "seller42", "name": "Seller", "role": "merchant"}],
+  "legend": [{"color": "buyer", "text": "Gateway ⇄ seller"}],
+  "priceRows": [{"id": "thread", "text": "Gateway ⇄ seller", "color": "buyer"}],
+  "steps": steps_g},
 ]}
 tpl = (ROOT / "demo" / "template.html").read_text()
 version = re.search(r"specification (v[\d.]+)", (ROOT / "spec" / "intent.md").read_text().splitlines()[0]).group(1)
 out = tpl.replace("/*VERSION*/", version).replace("/*DATA*/", json.dumps(DATA, ensure_ascii=False))
 (ROOT / "demo" / "replay.html").write_text(out)
-print("steps:", len(steps_m), len(steps_d), len(steps_f), len(steps_g), len(steps_n), len(steps_s), "bytes:", len(out))
+print("steps:", ", ".join("%s %d" % (sc["id"], len(sc["steps"])) for sc in DATA["scenarios"]), "bytes:", len(out))

@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intent Commerce Replay</title>
 <style>
 /* Layout: a flow of messages between agent lanes on the left, the selected message explained on the right. */
@@ -33,6 +38,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 24px 48px;
@@ -111,7 +117,7 @@ header { display: flex; flex-direction: column; gap: 10px; }
 .legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c); margin-right: 7px; vertical-align: middle; }
 
 .detail { gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
-@media (max-width: 960px) { .detail { position: static; } }
+@media (max-width: 960px) { .detail { position: static; scroll-margin-top: 12px; } }
 .dhead { display: flex; flex-direction: column; gap: 8px; }
 .route { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -156,13 +162,32 @@ footer { color: var(--muted); font-size: 13px; display: flex; flex-direction: co
   .facts dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) { .row, .seg button { transition: background-color 0.15s; } }
+
+.note { font-size: 14px; background: var(--surface-2); border-radius: 10px; padding: 9px 14px; align-self: flex-start; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; font-weight: 600; }
+a { color: var(--buyer); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Narrow screens: the explanation first, the diagram under it, the controls always at hand. */
+@media (max-width: 960px) {
+  body { padding-bottom: 96px; }
+  .detail { order: -1; }
+  .controls {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 560px) { .controls { gap: 5px; padding-inline: 8px; flex-wrap: nowrap; } .controls .btn { padding: 8px 9px; font-size: 13px; white-space: nowrap; } .count { font-size: 11px; white-space: nowrap; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
     <div class="eyebrow">Intent Commerce Protocol · specification /*VERSION*/ · interactive replay</div>
-    <h1>A purchase, message by message</h1>
+    <h1 id="title"></h1>
     <p class="lead" id="lead"></p>
+    <nav class="nav" aria-label="Chapter"></nav>
+    <p class="note">This is a replay of invented messages, not live agents.</p>
   </header>
 
   <div class="bar">
@@ -187,22 +212,21 @@ footer { color: var(--muted); font-size: 13px; display: flex; flex-direction: co
   </div>
 
   <div class="card">
-    <div class="points">
-      <div><h2>Understanding before pricing</h2><p>Before and between offers, parties ask and answer to understand the intent. Each answer carries who may see it. A seller's question reaches the buyer only through the marketplace.</p></div>
-      <div><h2>Walls by construction</h2><p>Every field carries a visibility. Switch the viewer to see what each party never receives: the buyer's mandate, the other sellers' offers, the commission the marketplace charges sellers.</p></div>
-      <div><h2>What binds is signed</h2><p>Firm offers and commitments carry a signature. An offer says what its acceptance needs: the buyer agent's signature, a gateway attestation, or nothing when the commitment binds only the seller. The commitment leads into the standard UCP checkout, which this language does not replace.</p></div>
-    </div>
+    <div class="points" id="points"></div>
   </div>
+
+  <nav class="nav" aria-label="Chapter, end of page"></nav>
 
   <footer>
     <p><b>This is a replay, not a live system.</b> Every message comes from the examples of the specification. Merchants, buyers, prices, identifiers and signatures are invented. No agent is running here.</p>
-    <p>The green steps (catalog, checkout) belong to UCP and AP2. They are shown to place the exchange, and are specified outside this language. Specification and schemas: see the Intent Commerce Protocol repository (draft).</p>
+    <p>The green steps (catalog, checkout) belong to UCP, the Universal Commerce Protocol. They are shown to place the exchange; the checkout is specified outside this language. Specification and schemas: see the <a href="https://github.com/bepleez/intent-commerce-protocol">Intent Commerce Protocol repository</a> (draft).</p>
   </footer>
 </div>
 
 <script>
 const DATA = /*DATA*/;
 
+const CHAPTERS = "https://github.com/bepleez/intent-commerce-protocol/blob/main/chapters/";
 const el = (id) => document.getElementById(id);
 const eur = (cents) => "€" + (cents / 100).toFixed(2);
 const state = { scenario: 0, viewer: null, step: 0, timer: null };
@@ -218,6 +242,54 @@ function stopPlay() {
 function setStep(i) {
   state.step = Math.max(0, Math.min(steps().length - 1, i));
   render();
+  // Narrow screens: keep the explanation in sight, the controls are at the bottom of the screen.
+  if (matchMedia("(max-width: 960px)").matches) el("detail").scrollIntoView({ block: "start" });
+}
+
+// Each scenario has its own address (#id). An unknown address opens chapter 1.
+function openScenario(i) {
+  stopPlay();
+  state.scenario = i;
+  state.viewer = scenario().defaultViewer;
+  state.step = 0;
+  render();
+}
+function openAddress() {
+  const id = location.hash.slice(1);
+  const i = DATA.scenarios.findIndex((s) => s.id === id);
+  if (i < 0 && id) history.replaceState(null, "", "#" + DATA.scenarios[0].id);
+  openScenario(Math.max(0, i));
+}
+function fullTitle(s) {
+  return s.number + (/^\d+$/.test(s.number) ? ". " : ": ") + s.name;
+}
+function renderChapter() {
+  const sc = scenario();
+  const next = DATA.scenarios[state.scenario + 1];
+  const title = /variation/.test(sc.number) ? "Chapter " + fullTitle(sc) : fullTitle(sc);
+  el("title").textContent = title;
+  document.title = title + " · Intent Commerce Replay";
+  el("lead").textContent = sc.lead;
+  document.querySelectorAll(".nav").forEach((nav) => {
+    nav.innerHTML = "";
+    const add = (href, text) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = text;
+      nav.appendChild(a);
+    };
+    add(CHAPTERS + sc.chapter, /^\d/.test(sc.number) ? "Read chapter " + sc.number[0] : "Read the appendix");
+    if (next) add("#" + next.id, "Next demo: " + next.name + " →");
+  });
+  const box = el("points");
+  box.innerHTML = "";
+  sc.points.forEach((p) => {
+    const d = document.createElement("div");
+    d.innerHTML = "<h2></h2><p></p>";
+    d.firstChild.textContent = p[0];
+    d.lastChild.textContent = p[1];
+    box.appendChild(d);
+  });
 }
 
 function renderTabs() {
@@ -225,9 +297,9 @@ function renderTabs() {
   sc.innerHTML = "";
   DATA.scenarios.forEach((s, i) => {
     const b = document.createElement("button");
-    b.textContent = s.name;
+    b.textContent = fullTitle(s).replace(/^\d, variation: /, "Variation: ");
     b.setAttribute("aria-pressed", String(i === state.scenario));
-    b.onclick = () => { stopPlay(); state.scenario = i; state.viewer = scenario().defaultViewer; state.step = 0; render(true); };
+    b.onclick = () => { if (location.hash === "#" + s.id) openScenario(i); else location.hash = s.id; };
     sc.appendChild(b);
   });
   const vw = el("viewers");
@@ -450,8 +522,8 @@ function renderPrices() {
   }
 }
 
-function render(full) {
-  el("lead").textContent = scenario().lead;
+function render() {
+  renderChapter();
   renderTabs();
   renderFlow();
   renderDetail();
@@ -476,6 +548,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { stopPlay(); setStep(state.step - 1); }
 });
 
-state.viewer = DATA.scenarios[0].defaultViewer;
-render();
+window.addEventListener("hashchange", () => { openAddress(); window.scrollTo(0, 0); });
+openAddress();
 </script>
+</body>
+</html>

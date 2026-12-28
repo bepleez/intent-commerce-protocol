@@ -1,0 +1,60 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "02-offer",
+  "session_id": "c1",
+  "thread_id": "c1",
+  "seq": 1,
+  "sent_at": "2026-12-16T15:00:20Z",
+  "from": "https://shop.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "offer",
+  "ai_disclosure": true,
+  "in_reply_to": "01-request",
+  "body": {
+    "offer": {
+      "offer_id": "o1",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "tent-2p",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 22800,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 22800,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 22800,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 24000,
+          "currency": "EUR"
+        },
+        "shipping": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-12-16T17:00:00Z",
+      "personalized": true,
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "A first trip is a good reason: I can do €228 instead of €240, delivery included.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

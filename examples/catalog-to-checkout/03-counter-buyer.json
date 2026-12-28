@@ -1,0 +1,58 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "03-counter-buyer",
+  "session_id": "c1",
+  "thread_id": "c1",
+  "seq": 2,
+  "sent_at": "2026-12-16T15:01:10Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://shop.example/.well-known/ucp",
+  "act": "counter",
+  "ai_disclosure": true,
+  "in_reply_to": "02-offer",
+  "body": {
+    "offer": {
+      "offer_id": "o2",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "tent-2p",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 21000,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 21000,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 21000,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 24000,
+          "currency": "EUR"
+        },
+        "shipping": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-12-16T15:30:00Z",
+      "personalized": true,
+      "responds_to": "o1"
+    }
+  },
+  "text": "Would €210 be possible? I still have to buy a sleeping bag.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

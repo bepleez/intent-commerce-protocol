@@ -1,0 +1,62 @@
+{
+  "ucp": {
+    "version": "2026-08-25",
+    "status": "success",
+    "capabilities": {
+      "dev.ucp.shopping.catalog.search": [
+        {
+          "version": "2026-08-25"
+        }
+      ],
+      "com.bepleez.shopping.intent.catalog": [
+        {
+          "version": "2026-10-25"
+        }
+      ]
+    }
+  },
+  "products": [
+    {
+      "id": "tent",
+      "title": "Two-person hiking tent",
+      "description": {
+        "plain": "Tent for two people, 2.1 kg, waterproof. Free delivery."
+      },
+      "price_range": {
+        "min": {
+          "amount": 24000,
+          "currency": "EUR"
+        },
+        "max": {
+          "amount": 24000,
+          "currency": "EUR"
+        }
+      },
+      "variants": [
+        {
+          "id": "tent-2p",
+          "title": "Two-person hiking tent",
+          "description": {
+            "plain": "Tent for two people, 2.1 kg, waterproof. Free delivery."
+          },
+          "price": {
+            "amount": 24000,
+            "currency": "EUR"
+          },
+          "com.bepleez.shopping.intent.catalog": {
+            "negotiable": true,
+            "negotiation": {
+              "transports": [
+                "mcp",
+                "a2a"
+              ],
+              "agent": "https://shop.example/.well-known/ucp",
+              "item_ref": "ref-tent-41c8",
+              "expires_at": "2026-12-16T18:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

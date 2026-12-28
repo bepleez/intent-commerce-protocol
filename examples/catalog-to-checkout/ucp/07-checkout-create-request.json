@@ -1,0 +1,32 @@
+{
+  "line_items": [
+    {
+      "item": {
+        "id": "tent-2p"
+      },
+      "quantity": 1
+    }
+  ],
+  "discounts": {
+    "codes": [
+      "TENT-4H7P"
+    ]
+  },
+  "fulfillment": {
+    "methods": [
+      {
+        "type": "shipping",
+        "destinations": [
+          {
+            "id": "dest_1",
+            "street_address": "1 Example Street",
+            "address_locality": "Dublin",
+            "postal_code": "D01 X000",
+            "address_country": "IE"
+          }
+        ],
+        "selected_destination_id": "dest_1"
+      }
+    ]
+  }
+}

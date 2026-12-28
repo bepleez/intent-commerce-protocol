@@ -501,6 +501,108 @@ def main():
     known = [load(p) for p in EXAMPLES.rglob("*.json")]
     c.check("demo: every message shown is an example, as it is now (otherwise run demo/build.py)", all(m in known for m in shown))
 
+    # From the catalog to the checkout, one shop (spec 6.6, 8.2.1)
+    cc = {p.stem: load(p) for p in sorted((EXAMPLES / "catalog-to-checkout").glob("*.json"))}
+    cu = {p.stem: load(p) for p in sorted((EXAMPLES / "catalog-to-checkout" / "ucp").glob("*.json"))}
+    for name, ex in cc.items():
+        c.expect(f"example catalog-to-checkout/{name}", NEG, ex, True)
+    c.check("catalog to checkout: thread consistent", not direct_invariants(list(cc.values())))
+    shop_cat, create = cu["00-catalog-search-response"], cu["07-checkout-create-request"]
+    c.expect("catalog to checkout: search response", sr, shop_cat, True)
+    tent = shop_cat["products"][0]["variants"][0]
+    c.check("catalog to checkout: one negotiable variant, not sponsored, no disclosure",
+            tent[K]["negotiable"] and "sponsored" not in tent[K] and not catalog_problems(shop_cat) and "messages" not in shop_cat)
+    c.check("catalog to checkout: the request goes to the catalog's agent, with item_ref unchanged, before it expires",
+            cc["01-request"]["to"] == tent[K]["negotiation"]["agent"]
+            and cc["01-request"]["body"]["need"]["items"][0]["ucp_item_id"] == tent[K]["negotiation"]["item_ref"]
+            and cc["01-request"]["sent_at"] < tent[K]["negotiation"]["expires_at"])
+
+    def code_problems(co):
+        """The checkout applies the committed code, and its total is the accepted offer's (UCP Discount extension)."""
+        cm = cc["06-commit"]["body"]["commitment"]
+        agreed = next(m["body"]["offer"] for m in cc.values() if m["act"] in ("offer", "counter")
+                      and m["body"]["offer"]["offer_id"] == cc["05-accept"]["body"]["offer_id"])
+        totals = {x["type"]: x["amount"] for x in co["totals"]}
+        li, applied = co["line_items"][0], co["discounts"]["applied"]
+        problems = []
+        if totals["total"] != agreed["pricing"]["total"]["amount"] or co["currency"] != agreed["pricing"]["total"]["currency"]:
+            problems.append("checkout total differs from the accepted offer")
+        if [cm["code"]] != co["discounts"]["codes"] or [cm["code"]] != [a["code"] for a in applied] or create["discounts"]["codes"] != [cm["code"]]:
+            problems.append("the code is not the committed one")
+        if sum(v for k, v in totals.items() if k != "total") != totals["total"]:
+            problems.append("the totals do not add up")
+        if -totals["items_discount"] != sum(a["amount"] for a in applied):
+            problems.append("the discount differs from the applied code")
+        if li["item"]["price"] != tent["price"]["amount"] or li["item"]["id"] != tent["id"] or li["item"]["id"] != agreed["lines"][0]["item"]["ucp_item_id"]:
+            problems.append("the line is not the catalog's variant at its displayed price")
+        return problems
+
+    for name in ("08-checkout-ready", "09-checkout-completed"):
+        c.check(f"catalog to checkout: {name} has the total of the accepted offer", not code_problems(cu[name]))
+    c.check("catalog to checkout: a different checkout total is refused",
+            bool(code_problems(mutate(cu["08-checkout-ready"], lambda m: m["totals"][-1].update(amount=22800)))))
+    if args.ucp_schemas:
+        c.expect("catalog to checkout: valid UCP search response, with the extension", CATALOG, shop_cat, True,
+                 "#/$defs/dev.ucp.shopping.catalog.search/$defs/search_response")
+        c.expect("catalog to checkout: discounts of the create request", UCP_BASE + "shopping/discount.json", create["discounts"], True, "#/$defs/discounts_object")
+        for name in ("08-checkout-ready", "09-checkout-completed"):
+            for ext in ("discount", "fulfillment"):
+                c.expect(f"catalog to checkout: {name} valid for the UCP {ext} extension", UCP_BASE + f"shopping/{ext}.json",
+                         cu[name], True, "#/$defs/dev.ucp.shopping.checkout")
+
+    # The README and the chapters: links, demo addresses, quotes, plan
+    PAGES = "https://bepleez.github.io/intent-commerce-protocol/"
+    scenarios = json.JSONDecoder().raw_decode(replay, replay.index("const DATA = ") + 13)[0]["scenarios"]
+    ids = [s["id"] for s in scenarios]
+    chapters = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "chapters").glob("*.md"))}
+    texts = {m["text"] for m in known if isinstance(m.get("text"), str)}
+    squeeze = lambda s: "\n".join(line.strip() for line in s.strip().splitlines())
+    sources = [squeeze(p.read_text(encoding="utf-8")) for p in EXAMPLES.rglob("*.json")]
+
+    def anchors(path):
+        """GitHub's anchors for the headings of a Markdown file."""
+        heads = re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8"), re.M)
+        return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
+
+    def link_problems(path, text):
+        problems = []
+        for target in re.findall(r"\]\(([^)]+)\)", text):
+            if target.startswith(PAGES):
+                file, _, frag = target[len(PAGES):].partition("#")
+                if not (ROOT / file).is_file() or frag not in ids:
+                    problems.append(target)
+            elif not target.startswith("https://"):
+                file, _, frag = target.partition("#")
+                dest = path.parent / file
+                if not dest.exists() or (frag and frag not in anchors(dest)):
+                    problems.append(target)
+        return problems
+
+    pages = {"README.md": (ROOT / "README.md"), **{f"chapters/{n}": ROOT / "chapters" / n for n in chapters}}
+    for name, path in pages.items():
+        found = link_problems(path, path.read_text(encoding="utf-8"))
+        c.check(f"{name}: every link and demo address exists {found or ''}".rstrip(), not found)
+    c.check("links: an unknown demo address or section is caught",
+            len(link_problems(ROOT / "README.md", f"[a]({PAGES}demo/replay.html#nope) [b](spec/intent.md#nope) [c](nope.md)")) == 3)
+    plan = ["The situation", "Play the demo", "The conversation", "What is new", "The rules", "What UCP already provides", "Go further"]
+    for name, text in chapters.items():
+        c.check(f"chapters/{name}: the common plan, five rules at most",
+                re.findall(r"^## (.+)$", text, re.M) == plan and len(re.findall(r"^\d\. ", text, re.M)) <= 5)
+        talk = text.split("## The conversation")[1].split("## What is new")[0]
+        quotes = [q for line in talk.splitlines() if line.startswith("- **") for q in re.findall(r"“(.+)”$", line)]
+        c.check(f"chapters/{name}: the conversation is quoted word for word from the examples", len(quotes) > 2 and all(q in texts for q in quotes))
+        blocks = re.findall(r"```json\n(.*?)```", text, re.S)
+        c.check(f"chapters/{name}: one JSON extract, 15 lines at most, taken from an example",
+                len(blocks) == 1 and len(blocks[0].splitlines()) <= 15 and any(squeeze(blocks[0]) in s for s in sources))
+    main_ones = [s for s in scenarios if "variation" not in s["number"]]
+    c.check("demo: the scenarios follow the chapters, with the same titles",
+            [s["chapter"] for s in main_ones] == list(chapters)
+            and all(chapters[s["chapter"]].startswith(f"# {s['number']}{'.' if s['number'].isdigit() else ':'} {s['name']}\n") for s in main_ones))
+    c.check("demo: every scenario is linked from its chapter, addresses are unique",
+            len(set(ids)) == len(ids) and all(f"{PAGES}demo/replay.html#{s['id']})" in chapters[s["chapter"]] for s in scenarios))
+    readme_talk = re.findall(r"^> \*\*\w+:\*\* (.+?)(?:<br>)?$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
+    c.check("README.md: the conversation is quoted word for word from the examples", len(readme_talk) == 6 and all(q in texts for q in readme_talk))
+
     # Text as a first-class channel and the act `say` (spec § 3.2, v0.8)
     fs = {p.stem: load(p) for p in sorted((EXAMPLES / "free-speech").glob("*.json"))}
     for name, ex in fs.items():

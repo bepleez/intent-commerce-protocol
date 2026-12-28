@@ -1,0 +1,30 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-commit",
+  "session_id": "c1",
+  "thread_id": "c1",
+  "seq": 3,
+  "sent_at": "2026-12-16T15:02:30Z",
+  "from": "https://shop.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "commit",
+  "ai_disclosure": true,
+  "in_reply_to": "05-accept",
+  "body": {
+    "commitment": {
+      "method": "discount_code",
+      "offer_id": "o3",
+      "total": {
+        "amount": 21900,
+        "currency": "EUR"
+      },
+      "code": "TENT-4H7P",
+      "expires_at": "2026-12-16T17:02:30Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "text": "Your code TENT-4H7P brings the tent to €219. It works once, for the next two hours.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

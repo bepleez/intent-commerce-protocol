@@ -1,0 +1,120 @@
+{
+  "ucp": {
+    "version": "2026-08-25",
+    "status": "success",
+    "payment_handlers": {}
+  },
+  "id": "chk_shop_3108",
+  "status": "completed",
+  "currency": "EUR",
+  "line_items": [
+    {
+      "id": "li_1",
+      "item": {
+        "id": "tent-2p",
+        "title": "Two-person hiking tent",
+        "price": 24000
+      },
+      "quantity": 1,
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 24000
+        },
+        {
+          "type": "items_discount",
+          "amount": -2100
+        },
+        {
+          "type": "total",
+          "amount": 21900
+        }
+      ]
+    }
+  ],
+  "discounts": {
+    "codes": [
+      "TENT-4H7P"
+    ],
+    "applied": [
+      {
+        "code": "TENT-4H7P",
+        "title": "Agreed price",
+        "amount": 2100,
+        "allocations": [
+          {
+            "path": "$.line_items[0]",
+            "amount": 2100
+          }
+        ]
+      }
+    ]
+  },
+  "fulfillment": {
+    "methods": [
+      {
+        "id": "method_1",
+        "type": "shipping",
+        "line_item_ids": [
+          "li_1"
+        ],
+        "selected_destination_id": "dest_1",
+        "destinations": [
+          {
+            "type": "shipping_address",
+            "id": "dest_1",
+            "street_address": "1 Example Street",
+            "address_locality": "Dublin",
+            "postal_code": "D01 X000",
+            "address_country": "IE"
+          }
+        ],
+        "groups": [
+          {
+            "id": "package_1",
+            "line_item_ids": [
+              "li_1"
+            ],
+            "selected_option_id": "standard",
+            "options": [
+              {
+                "id": "standard",
+                "title": "Free delivery",
+                "totals": [
+                  {
+                    "type": "total",
+                    "amount": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "totals": [
+    {
+      "type": "subtotal",
+      "amount": 24000
+    },
+    {
+      "type": "items_discount",
+      "amount": -2100
+    },
+    {
+      "type": "fulfillment",
+      "amount": 0
+    },
+    {
+      "type": "total",
+      "amount": 21900
+    }
+  ],
+  "expires_at": "2026-12-16T17:02:30Z",
+  "links": [],
+  "order": {
+    "id": "ord_shop_5570",
+    "permalink_url": "https://shop.example/orders/ord_shop_5570"
+  }
+}

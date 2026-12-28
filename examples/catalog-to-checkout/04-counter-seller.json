@@ -1,0 +1,62 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-counter-seller",
+  "session_id": "c1",
+  "thread_id": "c1",
+  "seq": 2,
+  "sent_at": "2026-12-16T15:01:40Z",
+  "from": "https://shop.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "counter",
+  "ai_disclosure": true,
+  "in_reply_to": "03-counter-buyer",
+  "body": {
+    "offer": {
+      "offer_id": "o3",
+      "lines": [
+        {
+          "item": {
+            "ucp_item_id": "tent-2p",
+            "condition": "new"
+          },
+          "unit_price": {
+            "amount": 21900,
+            "currency": "EUR"
+          },
+          "quantity": 1,
+          "line_total": {
+            "amount": 21900,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "pricing": {
+        "total": {
+          "amount": 21900,
+          "currency": "EUR"
+        },
+        "tax_included": true,
+        "list_price": {
+          "amount": 24000,
+          "currency": "EUR"
+        },
+        "shipping": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "binding": "firm",
+      "valid_until": "2026-12-16T17:00:00Z",
+      "personalized": true,
+      "responds_to": "o2",
+      "supersedes": "o1",
+      "commitment_methods": [
+        "discount_code"
+      ]
+    }
+  },
+  "text": "I can meet you at €219, delivery included.",
+  "lang": "en",
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

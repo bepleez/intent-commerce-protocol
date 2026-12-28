@@ -401,7 +401,18 @@ def main():
         problems += [f"disclosure of a variant that is not sponsored: {p}" for p in disclosed - sponsored]
         return problems
 
-    c.expect("catalog: search response with a sponsored negotiable variant", CATALOG + "#/$defs/search_response", cat, True)
+    sr = CATALOG + "#/$defs/search_response"
+    c.expect("catalog: search response with three variants", sr, cat, True)
+    exts = [v[K] for v in cat["products"][0]["variants"]]
+    c.check("catalog: the example has a sponsored negotiable, a negotiable and a non-negotiable variant",
+            [(e["negotiable"], e.get("sponsored", False)) for e in exts] == [(True, True), (True, False), (False, False)])
+    c.expect("catalog: response with a negotiable variant without negotiation entry", sr,
+             mutate(cat, lambda m: m["products"][0]["variants"][1][K].pop("negotiation")), False)
+    c.expect("catalog: response with a label on a variant that is not sponsored", sr,
+             mutate(cat, lambda m: m["products"][0]["variants"][1][K].update(label="Sponsored")), False)
+    if args.ucp_schemas:
+        c.expect("catalog: the example is a valid UCP catalog search response",
+                 UCP_BASE + "shopping/catalog_search.json", cat, True, "#/$defs/search_response")
     c.check("catalog: the example's disclosure matches its sponsored variant", not catalog_problems(cat))
     c.check("catalog: a sponsored variant without disclosure message is refused", bool(catalog_problems({**cat, "messages": []})))
     c.check("catalog: a disclosure on a variant that is not sponsored is refused", bool(catalog_problems(
@@ -412,6 +423,7 @@ def main():
     c.expect("catalog: not negotiable, not sponsored", ve, {"negotiable": False}, True)
     c.expect("catalog: sponsored without negotiable", ve, {"sponsored": True}, False)
     c.expect("catalog: label without sponsored", ve, {"negotiable": False, "label": "Sponsored"}, False)
+    c.expect("catalog: label with sponsored false", ve, {"negotiable": False, "sponsored": False, "label": "Sponsored"}, False)
     c.expect("catalog: negotiation entry without item_ref", ve, mutate(cat, lambda m: m["products"][0]["variants"][0][K]["negotiation"].pop("item_ref"))["products"][0]["variants"][0][K], False)
     c.expect("catalog: unknown transport", ve, mutate(cat, lambda m: m["products"][0]["variants"][0][K]["negotiation"].update(transports=["fax"]))["products"][0]["variants"][0][K], False)
     dm = CATALOG + "#/$defs/disclosure_message"

@@ -1,6 +1,6 @@
 # JSON Schemas
 
-Draft, JSON Schema 2020-12, as in UCP. Design: `../spec/intent.md` (v0.11).
+Draft, JSON Schema 2020-12, as in UCP. Design: `../spec/intent.md` (v0.14).
 
 | File | Capability | Content |
 |---|---|---|

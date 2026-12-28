@@ -403,6 +403,7 @@ def main():
 
     sr = CATALOG + "#/$defs/search_response"
     c.expect("catalog: search response with three variants", sr, cat, True)
+    c.expect("catalog: lookup response, same additions", CATALOG + "#/$defs/lookup_response", cat, True)
     exts = [v[K] for v in cat["products"][0]["variants"]]
     c.check("catalog: the example has a sponsored negotiable, a negotiable and a non-negotiable variant",
             [(e["negotiable"], e.get("sponsored", False)) for e in exts] == [(True, True), (True, False), (False, False)])
@@ -413,6 +414,13 @@ def main():
     if args.ucp_schemas:
         c.expect("catalog: the example is a valid UCP catalog search response",
                  UCP_BASE + "shopping/catalog_search.json", cat, True, "#/$defs/search_response")
+        found = mutate(cat, lambda m: [v.update(inputs=[{"id": v["id"]}]) for v in m["products"][0]["variants"]])
+        for op, resp in (("search", cat), ("lookup", found)):
+            composed = f"#/$defs/dev.ucp.shopping.catalog.{op}/$defs/{op}_response"
+            c.expect(f"catalog: {op} response against UCP and the extension", CATALOG, resp, True, composed)
+            c.expect(f"catalog: {op} response, negotiable without negotiation entry", CATALOG,
+                     mutate(resp, lambda m: m["products"][0]["variants"][1][K].pop("negotiation")), False, composed)
+            c.expect(f"catalog: {op} response, not a UCP response", CATALOG, mutate(resp, lambda m: m.pop("ucp")), False, composed)
     c.check("catalog: the example's disclosure matches its sponsored variant", not catalog_problems(cat))
     c.check("catalog: a sponsored variant without disclosure message is refused", bool(catalog_problems({**cat, "messages": []})))
     c.check("catalog: a disclosure on a variant that is not sponsored is refused", bool(catalog_problems(

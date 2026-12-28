@@ -6,7 +6,7 @@ Negotiation is one way to answer an intent, and the first extension specified he
 
 The protocol is designed as a capability of the Universal Commerce Protocol (UCP), carried over A2A, with payment mandates through AP2. It sits between the announcement of a price and the checkout. It is a proposal written within the UCP framework as a vendor-namespaced capability; it is not endorsed by, nor part of, UCP.
 
-**Status: draft, specification v0.14.** Message `version`: `2026-10-25`.
+**Status: draft, specification v0.14.1.** Message `version`: `2026-10-25`.
 
 ## Repository
 

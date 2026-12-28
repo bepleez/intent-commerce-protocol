@@ -3,7 +3,7 @@
   "$id": "https://bepleez.com/schemas/intent.catalog.json",
   "name": "com.bepleez.shopping.intent.catalog",
   "title": "Intent Catalog Extension",
-  "description": "Extends the UCP catalog (`dev.ucp.shopping.catalog`, search and lookup): a variant says whether it is sponsored and whether the business will negotiate it, and how to start the negotiation. The extension only adds an object to the variant and a disclosure message to the response; it changes neither the price, nor the order, nor any field of the UCP catalog. Spec § 8.2.1.",
+  "description": "Extends the UCP catalog (`dev.ucp.shopping.catalog.search` and `dev.ucp.shopping.catalog.lookup`): a variant says whether it is sponsored and whether the business will negotiate it, and how to start the negotiation. The extension only adds an object to the variant and a disclosure message to the response; it changes neither the price, nor the order, nor any field of the UCP catalog. Spec § 8.2.1.",
   "$defs": {
     "negotiation_entry": {
       "title": "Negotiation entry",
@@ -71,6 +71,36 @@
           }
         },
         "messages": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+
+    "lookup_response": {
+      "title": "Catalog lookup response, as extended",
+      "description": "The part of a `dev.ucp.shopping.catalog.lookup` response this extension adds to: the same as for search. The `get_product` response is not covered.",
+      "$ref": "#/$defs/search_response"
+    },
+
+    "dev.ucp.shopping.catalog.search": {
+      "description": "Catalog search composition with this extension (extends dev.ucp.shopping.catalog.search).",
+      "$defs": {
+        "search_response": {
+          "allOf": [
+            { "$ref": "https://ucp.dev/schemas/shopping/catalog_search.json#/$defs/search_response" },
+            { "$ref": "#/$defs/search_response" }
+          ]
+        }
+      }
+    },
+
+    "dev.ucp.shopping.catalog.lookup": {
+      "description": "Catalog lookup composition with this extension (extends dev.ucp.shopping.catalog.lookup).",
+      "$defs": {
+        "lookup_response": {
+          "allOf": [
+            { "$ref": "https://ucp.dev/schemas/shopping/catalog_lookup.json#/$defs/lookup_response" },
+            { "$ref": "#/$defs/lookup_response" }
+          ]
+        }
       }
     }
   }

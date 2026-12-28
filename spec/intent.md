@@ -1,11 +1,12 @@
-# Intent Commerce Protocol — specification v0.14 (draft)
+# Intent Commerce Protocol — specification v0.14.1 (draft)
 
-Status: working draft (v0.14). Message `version`: `2026-10-25`.
+Status: working draft (v0.14.1). Message `version`: `2026-10-25`.
 
 Provisional capability name: `com.bepleez.shopping.intent` (see § 14, question 1). Normative words: **MUST**, **MUST NOT**, **SHOULD**, **MAY** (as in RFC 2119). Field names and codes are in English, for interoperability.
 
 ## Version history
 
+- **v0.14.1.** Correction of the catalog extension (§ 8.2.1): its parents are the UCP capabilities `dev.ucp.shopping.catalog.search` and `dev.ucp.shopping.catalog.lookup` (v0.14 named `dev.ucp.shopping.catalog`, which UCP does not define). The schema gains one definition per parent, as UCP extensions do. No field changes.
 - **v0.14.** Catalog extension `com.bepleez.shopping.intent.catalog` (§ 8.2.1), extending `dev.ucp.shopping.catalog`: a catalog variant says whether it is sponsored and whether the business will negotiate it, and how to start (`negotiation`: `transports`, `agent`, `item_ref`, `expires_at`). A sponsored variant is disclosed by a UCP message with `presentation: disclosure`. Additive: nothing in the UCP catalog or in the other capabilities changes.
 - **v0.13.** Sponsored offers and proof of agreement, both optional additions (§ 6.3.1, 6.6.1). An `offer`, or an option of a menu, MAY declare `sponsored`, `sponsor` and `label`, so that a buyer is told when someone other than the seller paid for an offer to be presented or improved. A `commit` MAY carry a `proof`: a signed token that states the agreed terms and that a third party verifies with public keys. The message `version` is unchanged.
 - **v0.12.** `option.source` and `source.seller_ref` become optional (§ 5.6): a marketplace MAY present its options without any seller reference, an option being identified by its `option_id` (the seller thread's `thread_id` in the comparison summary). `seller_ref` stays available as a hint to group options of the same seller. A `source`, when present, carries at least one of `seller_ref` or `seller`.
@@ -619,15 +620,15 @@ UCP's authority rule: the host of the `schema` URL, reversed, must equal the cap
 | `com.bepleez.shopping.intent` | — (root) | The core: envelope, acts that answer an intent, states, objects |
 | `com.bepleez.shopping.intent.negotiation` | `com.bepleez.shopping.intent` | Negotiation of price and terms: the act `counter` |
 | `com.bepleez.shopping.intent.checkout` | `dev.ucp.shopping.checkout` | Consumes an accepted offer and applies it to a UCP checkout session (aligned with passing an accepted term, UCP #845; does not redefine `quote`, UCP #929) |
-| `com.bepleez.shopping.intent.catalog` | `dev.ucp.shopping.catalog` | Tells a buyer agent, in the catalog, which variants are sponsored and which can be negotiated, and how to start (§ 8.2.1) |
+| `com.bepleez.shopping.intent.catalog` | `dev.ucp.shopping.catalog.search`, `dev.ucp.shopping.catalog.lookup` | Tells a buyer agent, in the catalog, which variants are sponsored and which can be negotiated, and how to start (§ 8.2.1) |
 | `com.bepleez.shopping.intent.rfq` | `com.bepleez.shopping.intent`, `.negotiation` | Marketplace mode: `solicit`, `best_and_final`, `award`, rules. Counter-offers between buyer and marketplace, and between marketplace and sellers, use `.negotiation` |
 | `com.bepleez.shopping.intent.ap2` | `com.bepleez.shopping.intent` | Open Checkout Mandate in `request`, `ap2_checkout` commitment (checkout signed by the merchant). Distinct from UCP's extension `dev.ucp.common.payment.ap2_mandate`, which carries the mandates in the checkout |
 
 #### 8.2.1 Catalog extension
 
-UCP's catalog (`dev.ucp.shopping.catalog`: search and lookup) has no field for a paid placement, no field for negotiability and no price negotiation; its one disclosure mechanism is a message with `presentation: "disclosure"`, which the platform MUST show next to what it points to and MUST NOT hide. The extension uses exactly that mechanism and adds one object to the variant (`schemas/intent.catalog.json`). It does not use the `dev.ucp.*` namespace, which UCP reserves, and it changes no field of the UCP catalog.
+UCP's catalog (`dev.ucp.shopping.catalog.search` and `dev.ucp.shopping.catalog.lookup`) has no field for a paid placement, no field for negotiability and no price negotiation; its one disclosure mechanism is a message with `presentation: "disclosure"`, which the platform MUST show next to what it points to and MUST NOT hide. The extension uses exactly that mechanism and adds one object to the variant (`schemas/intent.catalog.json`). It does not use the `dev.ucp.*` namespace, which UCP reserves, and it changes no field of the UCP catalog.
 
-Declaration, as in § 8.1: `"com.bepleez.shopping.intent.catalog": [{ "version": …, "extends": "dev.ucp.shopping.catalog", "spec": …, "schema": "https://bepleez.com/schemas/intent.catalog.json" }]`. A buyer agent that does not declare it receives the ordinary catalog and buys at the displayed price.
+Declaration, as in § 8.1: `"com.bepleez.shopping.intent.catalog": [{ "version": …, "extends": ["dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup"], "spec": …, "schema": "https://bepleez.com/schemas/intent.catalog.json" }]`. The extension applies to the search and lookup responses; the `get_product` response is not covered. A buyer agent that does not declare it receives the ordinary catalog and buys at the displayed price.
 
 A variant carries, under the key `com.bepleez.shopping.intent.catalog`:
 

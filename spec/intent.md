@@ -1,11 +1,12 @@
-# Intent Commerce Protocol — specification v0.14.2 (draft)
+# Intent Commerce Protocol — specification v0.14.3 (draft)
 
-Status: working draft (v0.14.2). Message `version`: `2026-10-25`.
+Status: working draft (v0.14.3). Message `version`: `2026-10-25`.
 
 Provisional capability name: `com.bepleez.shopping.intent` (see § 14, question 1). Normative words: **MUST**, **MUST NOT**, **SHOULD**, **MAY** (as in RFC 2119). Field names and codes are in English, for interoperability.
 
 ## Version history
 
+- **v0.14.3.** Two rules of the offer lifecycle stated (§ 5.3), as they already apply: accepting an offer ends the other open offers of the thread, and an offer that expires does not close the thread nor revive when a counter-offer is rejected. Examples in `examples/offer-lapse/`. No field, schema or message changes.
 - **v0.14.2.** Correction of the A2A mapping (§ 3.1): the A2A server creates the `taskId`, as A2A 1.0 requires. The first message a client sends in a thread carries no `taskId`; the two agents then associate the task with the `thread_id`. Before, the text could be read as `taskId` = `thread_id`, which a conforming A2A server refuses. No field, schema or message changes.
 - **v0.14.1.** Correction of the catalog extension (§ 8.2.1): its parents are the UCP capabilities `dev.ucp.shopping.catalog.search` and `dev.ucp.shopping.catalog.lookup` (v0.14 named `dev.ucp.shopping.catalog`, which UCP does not define). The schema gains one definition per parent, as UCP extensions do. No field changes.
 - **v0.14.** Catalog extension `com.bepleez.shopping.intent.catalog` (§ 8.2.1), extending `dev.ucp.shopping.catalog`: a catalog variant says whether it is sponsored and whether the business will negotiate it, and how to start (`negotiation`: `transports`, `agent`, `item_ref`, `expires_at`). A sponsored variant is disclosed by a UCP message with `presentation: disclosure`. Additive: nothing in the UCP catalog or in the other capabilities changes.
@@ -272,6 +273,8 @@ The other A2A states: `TASK_STATE_SUBMITTED` covers a thread that is created but
 - **Firm offer** (`binding: firm`): its author commits to honor it if it is accepted before `valid_until`. It MUST be signed.
 - **Indicative offer** (`binding: indicative`): cannot be accepted directly; acceptance triggers a firm offer or a refusal.
 - **Effect of a counter-offer.** By default, a counter-offer from the other party **does not void** the firm offer received: it stays acceptable until `valid_until`, unless its author marked it `lapse_on_counter: true`, withdraws it or replaces it. This is a choice made for agents (an offer that stays valid is worth more to a machine); under French law, a counter-offer is in principle a refusal of the initial offer: **to be validated by a lawyer**, the rule being explicit in the message.
+- **Accepting an offer ends the other open offers of the thread.** When a party accepts an offer, any counter-offer still waiting for an answer lapses. The other party MUST NOT accept, reject or answer it afterwards: an act that cites it is answered by `error: invalid_transition`. If the thread returns to `open` (`offer_unavailable`, below), the lapsed counter-offer is not revived.
+- **An offer that expires does not close the thread.** If a firm offer passes its `valid_until` while a counter-offer is waiting, only that offer lapses. The counter-offer can still be answered. If it is then rejected, the expired offer is not revived: the seller issues a new one. Accepting the expired offer is answered by `error: offer_expired`.
 - **Availability**: a firm offer MAY carry `subject_to_availability: true`. If stock is lacking at acceptance, the seller answers `error: offer_unavailable` and the thread returns to `open`.
 - **Saying "last".** There is no structured "last offer". A party MAY say in `text` that an offer is its last (§ 3.2); that is free speech, not binding, and a later better offer from the same author is not an error (it replaces the previous one as usual). It is not the marketplace act `best_and_final` (§ 5.4), which asks several sellers for their final offer by a deadline.
 - **Acceptance**: MUST cite `offer_id`, and MAY retain only part of the lines if the offer allows it (`partial_acceptance: true`) or choose an option from a menu (§ 5.9, 6.3). Retained lines are designated by their rank in the offer (`line_index`, starting at 0); the option by `option_id`.

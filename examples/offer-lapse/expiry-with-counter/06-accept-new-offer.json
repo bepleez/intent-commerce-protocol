@@ -1,0 +1,18 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "06-accept-new-offer",
+  "session_id": "l2",
+  "thread_id": "l2",
+  "seq": 3,
+  "sent_at": "2026-10-25T10:11:00Z",
+  "from": "https://buyer.example/.well-known/ucp",
+  "to": "https://seller-42.example/.well-known/ucp",
+  "act": "accept",
+  "in_reply_to": "05-offer-new",
+  "body": {
+    "offer_id": "o3"
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

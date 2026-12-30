@@ -1,0 +1,28 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "05-commit",
+  "session_id": "l1",
+  "thread_id": "l1",
+  "seq": 2,
+  "sent_at": "2026-10-25T10:02:40Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "commit",
+  "in_reply_to": "04-accept-first-offer",
+  "body": {
+    "commitment": {
+      "method": "ucp_checkout",
+      "offer_id": "o1",
+      "total": {
+        "amount": 19000,
+        "currency": "EUR"
+      },
+      "checkout_id": "chk_s42_0108",
+      "expires_at": "2026-10-25T10:33:00Z",
+      "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+    }
+  },
+  "ai_disclosure": true,
+  "signature": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImV4YW1wbGUifQ..ZXhhbXBsZS1zaWduYXR1cmUtbm90LXJlYWw"
+}

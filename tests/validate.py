@@ -895,6 +895,83 @@ def main():
             else:
                 print(f"ok     {label}")
 
+    # Offer lifecycle: accepting ends the other open offers, expiry does not close the thread (spec § 5.3, v0.14.3)
+    def lifecycle_problems(msgs):
+        """What JSON Schema cannot express: which offers can still be answered (spec § 5.3)."""
+        from datetime import datetime
+        when = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
+        problems, offers, last_seq = [], {}, {}
+        for m in msgs:
+            act, who, mid = m["act"], m["from"], m["message_id"]
+            if m["seq"] <= last_seq.get(who, 0):
+                problems.append(f"{mid}: seq not increasing")
+            last_seq[who] = m["seq"]
+            if act in ("offer", "counter"):
+                o = m["body"]["offer"]
+                if act == "counter":
+                    target = offers.get(o["responds_to"])
+                    if target is None or target["author"] == who:
+                        problems.append(f"{mid}: counter does not answer an offer of the other party")
+                    elif target["status"] == "lapsed":
+                        problems.append(f"{mid}: answers a lapsed offer (invalid_transition)")
+                for e in offers.values():  # at most one open offer per party (§ 5.2)
+                    if e["author"] == who and e["status"] == "open":
+                        e["status"] = "superseded"
+                offers[o["offer_id"]] = {"author": who, "offer": o, "status": "open"}
+            elif act in ("accept", "reject"):
+                e = offers.get(m["body"]["offer_id"])
+                if e is None or e["author"] == who:
+                    problems.append(f"{mid}: {act} does not cite an offer of the other party")
+                elif e["status"] == "lapsed":
+                    problems.append(f"{mid}: {act} of a lapsed offer (invalid_transition)")
+                elif e["status"] != "open":
+                    problems.append(f"{mid}: {act} of an offer that is {e['status']} (invalid_transition)")
+                elif act == "accept" and when(e["offer"]["valid_until"]) < when(m["sent_at"]):
+                    problems.append(f"{mid}: accept of an expired offer (offer_expired)")
+                elif act == "accept":
+                    e["status"] = "accepted"
+                    for other in offers.values():  # accepting ends the other open offers
+                        if other["status"] == "open":
+                            other["status"] = "lapsed"
+                else:
+                    e["status"] = "rejected"
+        return problems
+
+    def thread_of(folder):
+        return [load(p) for p in sorted((EXAMPLES / "offer-lapse" / folder).glob("*.json"))]
+
+    def with_msg(msgs, **kw):
+        """The thread plus one more message (a refused case): kw = message fields."""
+        last = msgs[-1]
+        extra = {**last, **kw}
+        return msgs + [extra]
+
+    for folder in ("accept-ends-counter", "expiry-with-counter"):
+        for p in sorted((EXAMPLES / "offer-lapse" / folder).glob("*.json")):
+            ex = load(p)
+            c.expect(f"example offer-lapse/{folder}/{p.stem}", NEG if ex["act"] == "counter" else CORE, ex, True)
+    acc, exp = thread_of("accept-ends-counter"), thread_of("expiry-with-counter")
+    S42, BUY = "https://seller-42.example/.well-known/ucp", "https://buyer.example/.well-known/ucp"
+    late = lambda act, body, seq, at: dict(act=act, body=body, seq=seq, sent_at=at, message_id="late", **{"from": S42, "to": BUY})
+    for label, th, ok in (
+        ("offer-lapse: the buyer accepts the first offer, its counter-offer lapses", acc, True),
+        ("offer-lapse: the first offer expires, the counter-offer is rejected, a new offer is accepted", exp, True),
+        ("offer-lapse: the seller accepts the lapsed counter-offer", with_msg(acc[:5], **late("accept", {"offer_id": "o2"}, 3, "2026-10-25T10:03:00Z")), False),
+        ("offer-lapse: the seller rejects the lapsed counter-offer", with_msg(acc[:5], **late("reject", {"offer_id": "o2"}, 3, "2026-10-25T10:03:00Z")), False),
+        ("offer-lapse: the lapsed counter-offer is not revived after offer_unavailable",
+         with_msg(acc[:4] + [dict(acc[4], act="error", message_id="unavail", body={"code": "offer_unavailable"})], **late("accept", {"offer_id": "o2"}, 4, "2026-10-25T10:03:30Z")), False),
+        ("offer-lapse: the seller accepts the counter-offer after the first offer expired", [*exp[:3], mutate(exp[3], lambda m: m.update(act="accept", body={"offer_id": "o2"}))], True),
+        ("offer-lapse: accepting the expired offer is refused", with_msg(exp[:4], act="accept", body={"offer_id": "o1"}, message_id="late", sent_at="2026-10-25T10:10:45Z", seq=4, **{"from": BUY, "to": S42}), False),
+        ("offer-lapse: the seller accepts the counter-offer it has just rejected", with_msg(exp[:4], **late("accept", {"offer_id": "o2"}, 3, "2026-10-25T10:10:20Z")), False),
+    ):
+        c.count += 1
+        probs = lifecycle_problems(th)
+        if (not probs) == ok:
+            print(f"ok     {label}")
+        else:
+            c.failures += 1
+            print(f"FAIL   {label}: {probs}")
+
     print(f"\n{c.count} checks, {c.failures} failure(s)")
     return 1 if c.failures else 0
 

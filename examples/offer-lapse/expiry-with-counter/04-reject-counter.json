@@ -1,0 +1,20 @@
+{
+  "protocol": "com.bepleez.shopping.intent",
+  "version": "2026-10-25",
+  "message_id": "04-reject-counter",
+  "session_id": "l2",
+  "thread_id": "l2",
+  "seq": 2,
+  "sent_at": "2026-10-25T10:10:00Z",
+  "from": "https://seller-42.example/.well-known/ucp",
+  "to": "https://buyer.example/.well-known/ucp",
+  "act": "reject",
+  "in_reply_to": "03-counter-buyer",
+  "body": {
+    "offer_id": "o2",
+    "reason": "com.bepleez.vocab.reason.no_agreement"
+  },
+  "text": "I cannot go down to €175. My first offer has expired; here is a new one.",
+  "lang": "en",
+  "ai_disclosure": true
+}
